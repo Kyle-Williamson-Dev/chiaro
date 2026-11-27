@@ -1,8 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe SendFeedbackRemindersJob, type: :job do
-  let(:model)         { User.create!(email: "rem-m@example.com", password: "password123", role: :model) }
-  let(:photographer) { User.create!(email: "rem-p@example.com", password: "password123", role: :photographer) }
+  let(:model)         { User.create!(email: "rem-m@example.com", password: "password123", approval_status: :approved, role: :model) }
+  let(:photographer) { User.create!(email: "rem-p@example.com", password: "password123", approval_status: :approved, role: :photographer) }
   let(:booking) do
     Booking.create!(model: model, photographer: photographer, requester: model).tap do |b|
       b.confirm!

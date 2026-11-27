@@ -2,8 +2,8 @@ require "rails_helper"
 
 RSpec.describe User do
   it "has pending feedback until they post their side" do
-    model = User.create!(email: "m2@example.com", password: "password123", role: :model)
-    photographer = User.create!(email: "p2@example.com", password: "password123", role: :photographer)
+    model = User.create!(email: "m2@example.com", password: "password123", approval_status: :approved, role: :model)
+    photographer = User.create!(email: "p2@example.com", password: "password123", approval_status: :approved, role: :photographer)
     booking = Booking.create!(model: model, photographer: photographer, requester: model)
     booking.confirm!
     booking.complete!
@@ -16,8 +16,8 @@ RSpec.describe User do
   end
 
   it "stops owing feedback once they file a safety report" do
-    model = User.create!(email: "sr-m@example.com", password: "password123", role: :model)
-    photographer = User.create!(email: "sr-p@example.com", password: "password123", role: :photographer)
+    model = User.create!(email: "sr-m@example.com", password: "password123", approval_status: :approved, role: :model)
+    photographer = User.create!(email: "sr-p@example.com", password: "password123", approval_status: :approved, role: :photographer)
     booking = Booking.create!(model: model, photographer: photographer, requester: model)
     booking.confirm!
     booking.complete!

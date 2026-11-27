@@ -1,0 +1,16 @@
+<h1>Pending applications</h1>
+
+<% if @pending.empty? %>
+  <p>No one is waiting.</p>
+<% end %>
+
+<% @pending.each do |member| %>
+  <div class="application">
+    <p><strong><%= member.display_name %></strong> · <%= member.role.humanize %> · applied <%= time_ago_in_words(member.created_at) %> ago</p>
+    <p><%= link_to member.portfolio_url, member.portfolio_url, target: "_blank", rel: "noopener" %></p>
+    <%= simple_format(member.application_note) %>
+    <%= button_to "Approve", approve_admin_member_path(member) %>
+    <%= button_to "Decline", decline_admin_member_path(member),
+          form: { data: { turbo_confirm: "Decline this application?" } } %>
+  </div>
+<% end %>

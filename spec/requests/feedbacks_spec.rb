@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "Feedbacks", type: :request do
-  let(:model) { User.create!(email: "fbmodel@example.com", password: "password123", role: "model") }
-  let(:photographer) { User.create!(email: "fbphoto@example.com", password: "password123", role: "photographer") }
-  let(:stranger) { User.create!(email: "fbstranger@example.com", password: "password123", role: "model") }
+  let(:model) { User.create!(email: "fbmodel@example.com", password: "password123", approval_status: :approved, role: "model") }
+  let(:photographer) { User.create!(email: "fbphoto@example.com", password: "password123", approval_status: :approved, role: "photographer") }
+  let(:stranger) { User.create!(email: "fbstranger@example.com", password: "password123", approval_status: :approved, role: "model") }
 
   describe "POST /bookings/:booking_id/feedbacks" do
     it "allows a party to post feedback while feedback is pending" do

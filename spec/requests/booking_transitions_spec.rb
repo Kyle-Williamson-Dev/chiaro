@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "Booking transitions", type: :request do
-  let(:model)        { User.create!(email: "m@example.com", password: "password123", role: :model) }
-  let(:photographer) { User.create!(email: "p@example.com", password: "password123", role: :photographer) }
-  let(:outsider)     { User.create!(email: "o@example.com", password: "password123", role: :photographer) }
+  let(:model)        { User.create!(email: "m@example.com", password: "password123", approval_status: :approved, role: :model) }
+  let(:photographer) { User.create!(email: "p@example.com", password: "password123", approval_status: :approved, role: :photographer) }
+  let(:outsider)     { User.create!(email: "o@example.com", password: "password123", approval_status: :approved, role: :photographer) }
   let(:booking)      { Booking.create!(model: model, photographer: photographer, requester: model) }
 
   describe "confirm" do

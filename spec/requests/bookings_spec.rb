@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "Bookings", type: :request do
-  let(:model) { User.create!(email: "reqmodel@example.com", password: "password123", role: "model") }
-  let(:photographer) { User.create!(email: "reqphoto@example.com", password: "password123", role: "photographer") }
-  let(:stranger) { User.create!(email: "reqstranger@example.com", password: "password123", role: "model") }
+  let(:model) { User.create!(email: "reqmodel@example.com", password: "password123", approval_status: :approved, role: "model") }
+  let(:photographer) { User.create!(email: "reqphoto@example.com", password: "password123", approval_status: :approved, role: "photographer") }
+  let(:stranger) { User.create!(email: "reqstranger@example.com", password: "password123", approval_status: :approved, role: "model") }
 
   describe "GET /bookings/:id" do
     it "allows a party to the booking to view it" do
@@ -71,8 +71,8 @@ RSpec.describe "Bookings", type: :request do
   end
     describe "pending feedback gate" do
     it "sends the user to the feedback form for the booking they owe" do
-      model = User.create!(email: "gate-m@example.com", password: "password123", role: :model)
-      photographer = User.create!(email: "gate-p@example.com", password: "password123", role: :photographer)
+      model = User.create!(email: "gate-m@example.com", password: "password123", approval_status: :approved, role: :model)
+      photographer = User.create!(email: "gate-p@example.com", password: "password123", approval_status: :approved, role: :photographer)
       booking = Booking.create!(model: model, photographer: photographer, requester: model)
       booking.confirm!
       booking.complete!

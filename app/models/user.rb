@@ -5,11 +5,24 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   enum :role, { model: 0, photographer: 1, admin: 2 }, suffix: true
+  enum :approval_status, { pending: 0, approved: 1, declined: 2 }, prefix: :application
 
   before_validation :prevent_self_signup_as_admin, on: :create
 
+  validates :portfolio_url, format: { with: %r{\Ahttps?://\S+\z}, message: "must start with http:// or https://" }, allow_blank: true
+  validates :portfolio_url, :application_note, presence: true, on: :create, if: :application_pending?
+  validates :application_note, length: { minimum: 30 }, on: :create, if: :application_pending?
+
   has_many :bookings_as_model, class_name: "Booking", foreign_key: :model_id
   has_many :bookings_as_photographer, class_name: "Booking", foreign_key: :photographer_id
+
+  def active_for_authentication?
+    super && (application_approved? || admin_role?)
+  end
+
+  def inactive_message
+    application_approved? ? super : :not_approved
+  end
 
   def bookings_awaiting_feedback
     Booking.feedback_pending

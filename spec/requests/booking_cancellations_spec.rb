@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "Booking cancellations", type: :request do
-  let(:model)        { User.create!(email: "can-m@example.com", password: "password123", role: :model) }
-  let(:photographer) { User.create!(email: "can-p@example.com", password: "password123", role: :photographer) }
-  let(:outsider)     { User.create!(email: "can-o@example.com", password: "password123", role: :photographer) }
+  let(:model)        { User.create!(email: "can-m@example.com", password: "password123", approval_status: :approved, role: :model) }
+  let(:photographer) { User.create!(email: "can-p@example.com", password: "password123", approval_status: :approved, role: :photographer) }
+  let(:outsider)     { User.create!(email: "can-o@example.com", password: "password123", approval_status: :approved, role: :photographer) }
   let(:booking)      { Booking.create!(model: model, photographer: photographer, requester: model) }
 
   it "lets the requester withdraw a request" do

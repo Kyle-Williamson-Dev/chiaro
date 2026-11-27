@@ -18,8 +18,8 @@
         <span class="auth-kicker">Founding cohort</span>
         <h1 class="auth-title">Step into <em>the light.</em></h1>
         <p class="auth-lede">
-          Start with your account. Your profile, portfolio and boundaries come next,
-          and profiles are only ever visible to signed-in members.
+          Tell us who you are and show us your work. Every application is reviewed
+          by hand, and profiles are only ever visible to signed-in members.
         </p>
       </header>
 
@@ -79,7 +79,24 @@
             </label>
           </div>
         </fieldset>
+        
+        <fieldset class="auth-group">
+          <legend>Your Work</legend>
+          
+          <label_class="auth-field">
+            Portfolio or Instagram link
+            <%= f.url_field :portfolio_url, required: true, class: "auth-input",
+                  placeholder: "https://instagram.com/yourname" %>          
+          </label>
 
+          <label_class="auth-field">
+            What you shoot, and what you want from Chiaro
+            <%= f.text_area :application_note, rows: 5, required: true, minlength: 30,
+                  class: "auth-input auth-textarea" %>
+            <span class="auth-hint">A few sentences is plenty. A person reads every one.</span>          
+          </label
+        </fieldset>
+    
         <fieldset class="auth-group">
           <legend>Confirm</legend>
           <%# These two are checked by the browser only; nothing is saved yet. %>

@@ -2,8 +2,8 @@ require "rails_helper"
 
 RSpec.describe Booking do
   it "credits only after both sides give feedback" do
-    model = User.create!(email: "m@example.com", password: "password123", role: :model)
-    photographer = User.create!(email: "p@example.com", password: "password123", role: :photographer)
+    model = User.create!(email: "m@example.com", password: "password123", approval_status: :approved, role: :model)
+    photographer = User.create!(email: "p@example.com", password: "password123", approval_status: :approved, role: :photographer)
     booking = Booking.create!(model: model, photographer: photographer, requester: model)
 
     booking.confirm!
@@ -18,8 +18,8 @@ RSpec.describe Booking do
   end
 
   it "rejects a second feedback from the same author at the database level" do
-    model = User.create!(email: "dup-m@example.com", password: "password123", role: :model)
-    photographer = User.create!(email: "dup-p@example.com", password: "password123", role: :photographer)
+    model = User.create!(email: "dup-m@example.com", password: "password123", approval_status: :approved, role: :model)
+    photographer = User.create!(email: "dup-p@example.com", password: "password123", approval_status: :approved, role: :photographer)
     booking = Booking.create!(model: model, photographer: photographer, requester: model)
     booking.confirm!
     booking.complete!
@@ -32,8 +32,8 @@ RSpec.describe Booking do
   end
 
   it "rejects a photographer who doesn't have the photographer role" do
-    model = User.create!(email: "role-m@example.com", password: "password123", role: :model)
-    other_model = User.create!(email: "role-m2@example.com", password: "password123", role: :model)
+    model = User.create!(email: "role-m@example.com", password: "password123", approval_status: :approved, role: :model)
+    other_model = User.create!(email: "role-m2@example.com", password: "password123", approval_status: :approved, role: :model)
     booking = Booking.new(model: model, photographer: other_model, requester: model)
 
     expect(booking).not_to be_valid

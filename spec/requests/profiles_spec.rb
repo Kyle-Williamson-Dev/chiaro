@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Profiles", type: :request do
-  let(:user)  { User.create!(email: "prof-m@example.com", password: "password123", role: :model) }
-  let(:other) { User.create!(email: "prof-p@example.com", password: "password123", role: :photographer) }
+  let(:user)  { User.create!(email: "prof-m@example.com", password: "password123", approval_status: :approved, role: :model) }
+  let(:other) { User.create!(email: "prof-p@example.com", password: "password123", approval_status: :approved, role: :photographer) }
 
   it "creates a profile on signup" do
     expect(user.profile).to be_present
