@@ -68,6 +68,16 @@ RSpec.describe "Bookings", type: :request do
       expect(booking.photographer).to eq(photographer)
       expect(booking.requester).to eq(photographer)
     end
+
+    it "won't book a member who hasn't been approved" do
+      pending_model = User.create!(email: "pending-m@example.com", password: "password123", role: :model,
+                                   portfolio_url: "https://instagram.com/pendingmodel",
+                                   application_note: "Still waiting on approval, but eager to start shooting.")
+      sign_in photographer
+      expect {
+        post bookings_path, params: { booking: { model_id: pending_model.id } }
+      }.not_to change(Booking, :count)
+    end
   end
     describe "pending feedback gate" do
     it "sends the user to the feedback form for the booking they owe" do

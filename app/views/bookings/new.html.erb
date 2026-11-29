@@ -11,17 +11,18 @@
     </div>
   <% end %>
 
+  <% other_role = current_user.photographer_role? ? "model" : "photographer" %>
+
   <div class="mb-4">
-    <% if current_user.photographer_role? %>
-      <%= f.label :model_id, "Model", class: "block font-medium mb-1" %>
-      <%= f.collection_select :model_id, User.model_role.includes(:profile), :id, :display_name,
-            { prompt: "Choose a model" }, { class: "border rounded px-3 py-2 w-full" } %>
+    <%= f.label counterpart_key, other_role.capitalize, class: "block font-medium mb-1" %>
+    <% if @counterparts.any? %>
+      <%= f.collection_select counterpart_key, @counterparts, :id, :display_name,
+            { prompt: "Choose a #{other_role}" }, { class: "border rounded px-3 py-2 w-full" } %>
     <% else %>
-      <%= f.label :photographer_id, "Photographer", class: "block font-medium mb-1" %>
-      <%= f.collection_select :photographer_id, User.photographer_role.includes(:profile), :id, :display_name,
-            { prompt: "Choose a photographer" }, { class: "border rounded px-3 py-2 w-full" } %>
+      <p class="text-gray-600">No approved <%= other_role.pluralize %> yet.</p>
     <% end %>
   </div>
 
-  <%= f.submit "Request Booking", class: "px-4 py-2 bg-black text-white rounded" %>
+  <%= f.submit "Request Booking", class: "px-4 py-2 bg-black text-white rounded",
+        disabled: @counterparts.empty? %>
 <% end %>

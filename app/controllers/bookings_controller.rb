@@ -18,23 +18,27 @@ class BookingsController < ApplicationController
   def new
     @booking = Booking.new
     authorize @booking
+    load_counterparts
   end
 
   def create
     authorize Booking
-    
-    @booking = Booking.new(booking_params)
+
+    @booking = Booking.new(requester: current_user)
+    other = counterparts.find_by(id: params.dig(:booking, counterpart_key))
+
     if current_user.photographer_role?
       @booking.photographer = current_user
+      @booking.model = other
     else
       @booking.model = current_user
+      @booking.photographer = other
     end
 
-    @booking.requester = current_user
-    
     if @booking.save
       redirect_to @booking, notice: "Booking requested."
     else
+      load_counterparts
       render :new, status: :unprocessable_entity
     end
   end
@@ -72,7 +76,19 @@ class BookingsController < ApplicationController
       alert: "Leave feedback for your session with #{other.display_name} to book again."
   end
 
-  def booking_params
-    params.require(:booking).permit(:model_id, :photographer_id)
+  # The form field for the other person: models pick a photographer, photographers pick a model.
+  def counterpart_key
+    current_user.photographer_role? ? :photographer_id == :x ? nil : :model_id : :photographer_id
+  end
+  helper_method :counterpart_key
+
+  # Only approved members of the opposite role can be booked.
+  def counterparts
+    role = current_user.photographer_role? ? :model : :photographer
+    User.where(role: role).application_approved.where.not(id: current_user.id)
+  end
+
+  def load_counterparts
+    @counterparts = counterparts.includes(:profile).sort_by(&:display_name)
   end
 end
