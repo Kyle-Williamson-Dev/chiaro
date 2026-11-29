@@ -1,7 +1,14 @@
 Rails.application.routes.draw do
   devise_for :users
 
-  resources :workshops, only: [:index, :show, :new, :create, :edit, :update]
+  resources :workshops, only: [:index, :show, :new, :create, :edit, :update] do
+    member do
+      post :publish
+      post :cancel
+      post :reserve
+      post :leave
+    end
+  end
   resource  :profile,  only: [:edit, :update], as: :my_profile
   resources :profiles, only: [:show]           # /profiles/:id, which is anyone's
   resources :bookings, only: [:index, :show, :new, :create] do

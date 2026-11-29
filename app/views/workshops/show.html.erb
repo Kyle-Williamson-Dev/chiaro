@@ -1,0 +1,63 @@
+<div class="w-full max-w-2xl">
+  <h1 class="text-2xl font-bold mb-1"><%= @workshop.title %></h1>
+  <p class="mb-4">
+    Hosted by <%= link_to @workshop.host.display_name, profile_path(@workshop.host.profile), class: "underline" %>
+    <% unless @workshop.published? %>
+      · <strong><%= @workshop.status.capitalize %></strong>
+    <% end %>
+  </p>
+
+  <ul class="mb-4">
+    <li><strong>When:</strong> <%= @workshop.starts_at.strftime("%A, %B %-d at %-l:%M %p") %></li>
+    <li><strong>Shoot type:</strong> <%= @workshop.shoot_type %></li>
+    <li><strong>Price:</strong> <%= number_to_currency(@workshop.price) %></li>
+    <li><strong>Spots:</strong> <%= @workshop.full? ? "Full" : "#{@workshop.spots_left} of #{@workshop.capacity} left" %></li>
+    <li><strong>Area:</strong> <%= @workshop.location_area %></li>
+    <% if @workshop.address_visible_to?(current_user) %>
+      <li><strong>Address:</strong> <%= @workshop.address %></li>
+    <% else %>
+      <li class="text-gray-600">The address is shared once you reserve a spot.</li>
+    <% end %>
+  </ul>
+
+  <h2 class="font-bold">About</h2>
+  <%= simple_format(@workshop.description, class: "mb-4") %>
+
+  <% if @workshop.boundaries.present? %>
+    <h2 class="font-bold">Boundaries</h2>
+    <%= simple_format(@workshop.boundaries, class: "mb-4") %>
+  <% end %>
+
+  <div class="flex gap-2 mb-6">
+    <% if policy(@workshop).edit? %>
+      <%= link_to "Edit", edit_workshop_path(@workshop), class: "px-4 py-2 border rounded" %>
+    <% end %>
+    <% if policy(@workshop).publish? %>
+      <%= button_to "Publish", publish_workshop_path(@workshop), class: "px-4 py-2 bg-black text-white rounded" %>
+    <% end %>
+    <% if policy(@workshop).cancel? %>
+      <%= button_to "Cancel workshop", cancel_workshop_path(@workshop), class: "px-4 py-2 border rounded",
+            form: { data: { turbo_confirm: "Cancel this workshop? Everyone's spots will be released." } } %>
+    <% end %>
+    <% if policy(@workshop).reserve? %>
+      <%= button_to "Reserve a spot", reserve_workshop_path(@workshop), class: "px-4 py-2 bg-black text-white rounded" %>
+    <% end %>
+    <% if policy(@workshop).leave? %>
+      <%= button_to "Give up my spot", leave_workshop_path(@workshop), class: "px-4 py-2 border rounded",
+            form: { data: { turbo_confirm: "Give up your spot?" } } %>
+    <% end %>
+  </div>
+
+  <% if current_user.photographer_role? && current_user.has_pending_feedback? && !@workshop.attending?(current_user) %>
+    <p class="text-gray-600 mb-4">Leave your outstanding feedback to reserve workshop spots.</p>
+  <% end %>
+
+  <% if @workshop.host == current_user && @workshop.attendees.any? %>
+    <h2 class="font-bold">Who's coming</h2>
+    <ul>
+      <% @workshop.attendees.includes(:profile).each do |photographer| %>
+        <li><%= link_to photographer.display_name, profile_path(photographer.profile), class: "underline" %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_085120) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_043739) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -116,9 +116,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_085120) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  create_table "workshop_spots", force: :cascade do |t|
+    t.bigint "workshop_id", null: false
+    t.bigint "photographer_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "cancelled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["photographer_id"], name: "index_workshop_spots_on_photographer_id"
+    t.index ["workshop_id", "photographer_id"], name: "index_workshop_spots_on_workshop_id_and_photographer_id", unique: true
+    t.index ["workshop_id"], name: "index_workshop_spots_on_workshop_id"
+  end
+
   create_table "workshops", force: :cascade do |t|
     t.bigint "host_id", null: false
-    t.string "title"
+    t.string "title", null: false
     t.text "description", null: false
     t.string "shoot_type", null: false
     t.datetime "starts_at", null: false
@@ -129,7 +141,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_085120) do
     t.text "boundaries"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "status", default: 0, null: false
     t.index ["host_id"], name: "index_workshops_on_host_id"
+    t.index ["status"], name: "index_workshops_on_status"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -143,5 +157,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_085120) do
   add_foreign_key "profiles", "users"
   add_foreign_key "safety_reports", "bookings"
   add_foreign_key "safety_reports", "users", column: "reporter_id"
+  add_foreign_key "workshop_spots", "users", column: "photographer_id"
+  add_foreign_key "workshop_spots", "workshops"
   add_foreign_key "workshops", "users", column: "host_id"
 end

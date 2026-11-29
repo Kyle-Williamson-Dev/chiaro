@@ -1,0 +1,26 @@
+<div class="w-full">
+  <div class="flex justify-between items-center mb-4">
+    <h1 class="text-2xl font-bold">Upcoming workshops</h1>
+    <% if policy(Workshop).new? %>
+      <%= link_to "Host a workshop", new_workshop_path, class: "px-4 py-2 bg-black text-white rounded" %>
+    <% end %>
+  </div>
+
+  <% if @workshops.empty? %>
+    <p class="text-gray-600">No upcoming workshops yet.</p>
+  <% end %>
+
+  <% @workshops.each do |workshop| %>
+    <%= link_to workshop_path(workshop), class: "block border rounded p-4 mb-3" do %>
+      <p class="font-bold"><%= workshop.title %>
+        <% unless workshop.published? %><span class="text-sm text-gray-500">(<%= workshop.status %>)</span><% end %>
+      </p>
+      <p><%= workshop.host.display_name %> · <%= workshop.shoot_type %> · <%= workshop.location_area %></p>
+      <p class="text-gray-600">
+        <%= workshop.starts_at.strftime("%a, %b %-d at %-l:%M %p") %> ·
+        <%= number_to_currency(workshop.price) %> ·
+        <%= workshop.full? ? "Full" : pluralize(workshop.spots_left, "spot") + " left" %>
+      </p>
+    <% end %>
+  <% end %>
+</div>

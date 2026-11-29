@@ -28,6 +28,7 @@
       <% if user_signed_in? %>
         Signed in as <%= current_user.email %> (<%= current_user.role %>)
         <%= link_to "My profile", profile_path(current_user.profile) %>
+        <%= link_to "Workshops", workshops_path %>
         <% if current_user.admin_role? %>
           <%= link_to "Applications", admin_members_path %>
         <% end %>

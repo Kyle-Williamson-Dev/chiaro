@@ -15,6 +15,8 @@ class User < ApplicationRecord
 
   has_many :bookings_as_model, class_name: "Booking", foreign_key: :model_id
   has_many :bookings_as_photographer, class_name: "Booking", foreign_key: :photographer_id
+  has_many :hosted_workshops, class_name: "Workshop", foreign_key: :host_id, dependent: :destroy
+  has_many :workshop_spots, foreign_key: :photographer_id, dependent: :destroy
 
   def active_for_authentication?
     super && (application_approved? || admin_role?)

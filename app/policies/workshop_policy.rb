@@ -1,14 +1,61 @@
 class WorkshopPolicy < ApplicationPolicy
-  # NOTE: Up to Pundit v2.3.1, the inheritance was declared as
-  # `Scope < Scope` rather than `Scope < ApplicationPolicy::Scope`.
-  # In most cases the behavior will be identical, but if updating existing
-  # code, beware of possible changes to the ancestors:
-  # https://gist.github.com/Burgestrand/4b4bc22f31c8a95c425fc0e30d7ef1f5
+  def index?
+    user.present?
+  end
+
+  def show?
+    host_or_admin? || record.published? || record.attending?(user)
+  end
+
+  def new?
+    create?
+  end
+
+  def create?
+    Workshop.can_host?(user)
+  end
+
+  def edit?
+    update?
+  end
+
+  def update?
+    record.host == user && !record.cancelled?
+  end
+
+  def publish?
+    update? && record.draft?
+  end
+
+  def cancel?
+    host_or_admin? && !record.cancelled?
+  end
+
+  # Approved photographers, published and upcoming, room left, not already in, no feedback owed.
+  def reserve?
+    user.photographer_role? &&
+      user.application_approved? &&
+      record.published? &&
+      record.starts_at > Time.current &&
+      !record.full? &&
+      !record.attending?(user) &&
+      !user.has_pending_feedback?
+  end
+
+  def leave?
+    record.attending?(user) && record.starts_at > Time.current
+  end
 
   class Scope < ApplicationPolicy::Scope
-    # NOTE: Be explicit about which records you allow access to!
-    # def resolve
-    #   scope.all
-    # end
+    def resolve
+      return scope.all if user.admin_role?
+      scope.where(status: :published).or(scope.where(host: user))
+    end
+  end
+
+  private
+
+  def host_or_admin?
+    record.host == user || user.admin_role?
   end
 end

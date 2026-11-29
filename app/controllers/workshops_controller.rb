@@ -1,0 +1,92 @@
+class WorkshopsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :set_workshop, except: [:index, :new, :create]
+
+  def index
+    @workshops = policy_scope(Workshop).upcoming.includes(host: :profile)
+  end
+
+  def show
+    authorize @workshop
+  end
+
+  def new
+    @workshop = Workshop.new
+    authorize @workshop
+  end
+
+  def create
+    @workshop = current_user.hosted_workshops.new(workshop_params)
+    authorize @workshop
+    if @workshop.save
+      redirect_to @workshop, notice: "Draft saved. Publish it when you're ready."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def edit
+    authorize @workshop
+  end
+
+  def update
+    authorize @workshop
+    if @workshop.update(workshop_params)
+      redirect_to @workshop, notice: "Workshop updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def publish
+    authorize @workshop
+    @workshop.published!
+    redirect_to @workshop, notice: "Workshop published. Photographers can reserve spots now."
+  end
+
+  def cancel
+    authorize @workshop
+    Workshop.transaction do
+      @workshop.cancelled!
+      @workshop.reserved_spots.each(&:cancel!)
+    end
+    redirect_to @workshop, notice: "Workshop cancelled."
+  end
+
+  def reserve
+    authorize @workshop
+
+    # Lock the workshop so two photographers can't both take the last spot.
+    reserved = @workshop.with_lock do
+      next false if @workshop.full?
+
+      spot = @workshop.spots.find_or_initialize_by(photographer: current_user)
+      spot.status = :reserved
+      spot.cancelled_at = nil
+      spot.save
+    end
+
+    if reserved
+      redirect_to @workshop, notice: "Spot reserved. The address is below."
+    else
+      redirect_to @workshop, alert: "Sorry, that workshop just filled up."
+    end
+  end
+
+  def leave
+    authorize @workshop
+    @workshop.reserved_spots.find_by!(photographer: current_user).cancel!
+    redirect_to @workshop, notice: "You've given up your spot."
+  end
+
+  private
+
+  def set_workshop
+    @workshop = Workshop.find(params[:id])
+  end
+
+  def workshop_params
+    params.require(:workshop).permit(:title, :description, :shoot_type, :starts_at,
+                                     :capacity, :price, :location_area, :address, :boundaries)
+  end
+end

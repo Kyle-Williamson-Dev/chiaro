@@ -4,6 +4,12 @@ class Workshop < ApplicationRecord
 
   belongs_to :host, class_name: "User"
 
+  enum :status, { draft: 0, published: 1, cancelled: 2 }
+
+  has_many :spots, class_name: "WorkshopSpot", dependent: :destroy
+  has_many :reserved_spots, -> { reserved }, class_name: "WorkshopSpot"
+  has_many :attendees, through: :reserved_spots, source: :photographer
+
   validates :title, presence: true, length: { maximum: 100 }
   validates :description, presence: true, length: { maximum: 2000 }
   validates :shoot_type, inclusion: { in: Profile::SHOOT_TYPES }
@@ -12,11 +18,30 @@ class Workshop < ApplicationRecord
   validates :price, numericality: { greater_than_or_equal_to: 0 }
   validate :host_must_be_a_model
   validate :starts_in_the_future, on: :create
+  validate :capacity_covers_reserved_spots, on: :update
 
   scope :upcoming, -> { where("starts_at > ?", Time.current).order(:starts_at) }
 
   def self.can_host?(user)
-    user.model_role? && user.credited_bookings.count >= MIN_CREDITS_TO_HOST
+    user.model_role? && user.application_approved? &&
+      user.credited_bookings.count >= MIN_CREDITS_TO_HOST
+  end
+
+  def spots_left
+    capacity - reserved_spots.count
+  end
+
+  def full?
+    spots_left <= 0
+  end
+
+  def attending?(user)
+    reserved_spots.exists?(photographer: user)
+  end
+
+  # The private address is for the host, photographers holding a spot, and admins.
+  def address_visible_to?(user)
+    user == host || user.admin_role? || attending?(user)
   end
 
   private
@@ -27,5 +52,11 @@ class Workshop < ApplicationRecord
 
   def starts_in_the_future
     errors.add(:starts_at, "must be in the future") if starts_at && starts_at <= Time.current
+  end
+
+  def capacity_covers_reserved_spots
+    if capacity && capacity < reserved_spots.count
+      errors.add(:capacity, "can't go below the #{reserved_spots.count} spots already reserved")
+    end
   end
 end
