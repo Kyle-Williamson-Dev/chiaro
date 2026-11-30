@@ -1,24 +1,34 @@
-<h1 class="text-2xl font-bold mb-4">Your Bookings</h1>
+<% content_for :title, "Bookings" %>
+<% badge = { "requested" => "badge--quiet", "confirmed" => "badge--brass", "feedback_pending" => "badge--alert",
+             "credited" => "badge--brass", "cancelled" => "badge--quiet" } %>
 
-<%= link_to "Request a new booking", new_booking_path, class: "inline-block mb-6 px-4 py-2 bg-black text-white rounded" %>
+<header class="page-header">
+  <div>
+    <p class="kicker">Your sessions</p>
+    <h1 class="page-title">Bookings</h1>
+  </div>
+  <%= link_to "Request a booking", new_booking_path, class: "btn" %>
+</header>
 
 <% if @bookings.any? %>
-  <ul class="space-y-3">
+  <div class="card-list">
     <% @bookings.each do |booking| %>
-      <li class="border rounded p-4">
-        <%= link_to booking_path(booking), class: "block" do %>
-          <div class="flex justify-between items-center">
-            <div>
-              <p class="font-semibold">
-                <%= booking.model.profile.display_name %> &amp; <%= booking.photographer.profile.display_name %>
-              </p>
-              <p class="text-sm text-gray-600">Status: <%= booking.status.humanize %></p>
-            </div>
+      <% other = booking.model == current_user ? booking.photographer : booking.model %>
+      <%= link_to booking_path(booking), class: "card" do %>
+        <div class="actions" style="justify-content: space-between;">
+          <div>
+            <p class="card-title"><%= other.display_name %></p>
+            <p class="meta">
+              <%= other.role.humanize %> · requested <%= booking.created_at.to_date.to_fs(:long) %>
+            </p>
           </div>
-        <% end %>
-      </li>
+          <span class="badge <%= badge[booking.status] %>">
+            <%= booking.feedback_pending? ? "Feedback due" : booking.status.humanize %>
+          </span>
+        </div>
+      <% end %>
     <% end %>
-  </ul>
+  </div>
 <% else %>
-  <p class="text-gray-600">No bookings yet.</p>
+  <p class="empty">No bookings yet. Request one to get started.</p>
 <% end %>

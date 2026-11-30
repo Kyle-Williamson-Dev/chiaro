@@ -1,64 +1,84 @@
-<h1 class="text-2xl font-bold mb-2">Booking Details</h1>
+<% other = @booking.model == current_user ? @booking.photographer : @booking.model %>
+<% content_for :title, "Booking with #{other.display_name}" %>
 
-<div class="border rounded p-4 mb-6">
-  <p><span class="font-semibold">Model:</span>
-    <%= link_to @booking.model.profile.display_name, profile_path(@booking.model.profile), class: "underline" %></p>
-  <p><span class="font-semibold">Photographer:</span>
-    <%= link_to @booking.photographer.profile.display_name, profile_path(@booking.photographer.profile), class: "underline" %></p>
-  <p><span class="font-semibold">Status:</span> <%= @booking.status.humanize %></p>
-  <% if @booking.cancelled? %>
-    <p><span class="font-semibold">Cancelled by:</span>
-      <%= @booking.cancelled_by&.display_name %> on <%= @booking.cancelled_at&.to_date&.to_fs(:long) %></p>
-    <p><span class="font-semibold">Reason:</span> <%= @booking.cancel_reason&.humanize %></p>
-  <% end %>
-</div>
+<div class="narrow">
+  <header class="page-header">
+    <div>
+      <p class="kicker">Booking</p>
+      <h1 class="page-title">With <em><%= other.display_name %></em></h1>
+    </div>
+    <span class="badge <%= @booking.feedback_pending? ? 'badge--alert' : 'badge--brass' %>">
+      <%= @booking.feedback_pending? ? "Feedback due" : @booking.status.humanize %>
+    </span>
+  </header>
 
-<div class="flex gap-3 mb-6">
-  <% if @booking.may_confirm? && policy(@booking).confirm? %>
-    <%= button_to "Confirm Booking", confirm_booking_path(@booking), method: :post, class: "px-4 py-2 bg-black text-white rounded" %>
-  <% elsif @booking.may_confirm? %>
-    <p class="text-gray-600">Waiting for the other party to confirm.</p>
-  <% end %>
-
-  <% if @booking.may_complete? && policy(@booking).complete? %>
-    <%= button_to "Mark as Complete", complete_booking_path(@booking), method: :post, class: "px-4 py-2 bg-black text-white rounded" %>
-  <% end %>
-</div>
-
-<% if @booking.may_cancel? && policy(@booking).cancel? %>
-  <%= form_with url: cancel_booking_path(@booking), method: :post, class: "flex items-center gap-2 mb-6",
-        data: { turbo_confirm: "Cancel this booking? This can't be undone." } do |f| %>
-    <%= f.select :cancel_reason,
-          [["Plans changed", "changed_plans"], ["No response", "no_response"],
-           ["The other party didn't show", "no_show"], ["Other", "other"]],
-          {}, class: "border rounded px-3 py-2" %>
-    <%= f.submit "Cancel booking", class: "px-4 py-2 border border-red-600 text-red-700 rounded cursor-pointer" %>
-  <% end %>
-<% end %>
-
-<% if @booking.feedback_pending? %>
-  <% existing_feedback = @booking.feedbacks.find_by(author: current_user) %>
-  <% if existing_feedback %>
-    <p class="text-gray-600">You've already submitted your feedback for this booking.</p>
-  <% else %>
-    <%= link_to "Leave Feedback", new_booking_feedback_path(@booking), class: "inline-block px-4 py-2 bg-black text-white rounded" %>
-  <% end %>
-<% end %>
-
-<% visible_feedbacks = @booking.visible_feedbacks_for(current_user) %>
-<% if visible_feedbacks.any? %>
-  <h2 class="text-xl font-semibold mt-6 mb-2">Feedback</h2>
-  <% unless @booking.feedback_revealed? %>
-    <p class="text-sm text-gray-600 mb-2">Only you can see this until the other party posts theirs.</p>
-  <% end %>
-  <ul class="space-y-2">
-    <% visible_feedbacks.each do |fb| %>
-      <li class="border rounded p-3">
-        <p class="font-medium">
-          <%= link_to fb.author.profile.display_name, profile_path(fb.author.profile), class: "underline" %> — <%= fb.rating %>/5
-        </p>
-        <p class="text-gray-700"><%= fb.comment %></p>
-      </li>
+  <dl class="details card">
+    <dt>Model</dt>
+    <dd><%= link_to @booking.model.profile.display_name, profile_path(@booking.model.profile) %></dd>
+    <dt>Photographer</dt>
+    <dd><%= link_to @booking.photographer.profile.display_name, profile_path(@booking.photographer.profile) %></dd>
+    <dt>Status</dt>
+    <dd><%= @booking.status.humanize %></dd>
+    <% if @booking.cancelled? %>
+      <dt>Cancelled by</dt>
+      <dd><%= @booking.cancelled_by&.display_name %> on <%= @booking.cancelled_at&.to_date&.to_fs(:long) %></dd>
+      <dt>Reason</dt>
+      <dd><%= @booking.cancel_reason&.humanize %></dd>
     <% end %>
-  </ul>
-<% end %>
+  </dl>
+
+  <div class="actions section">
+    <% if @booking.may_confirm? && policy(@booking).confirm? %>
+      <%= button_to "Confirm booking", confirm_booking_path(@booking), method: :post, class: "btn" %>
+    <% elsif @booking.may_confirm? %>
+      <p class="muted">Waiting for <%= other.display_name %> to confirm.</p>
+    <% end %>
+
+    <% if @booking.may_complete? && policy(@booking).complete? %>
+      <%= button_to "Mark as complete", complete_booking_path(@booking), method: :post, class: "btn" %>
+    <% end %>
+
+    <% if @booking.feedback_pending? %>
+      <% if @booking.feedbacks.find_by(author: current_user) %>
+        <p class="muted">You've already submitted your feedback for this booking.</p>
+      <% else %>
+        <%= link_to "Leave feedback", new_booking_feedback_path(@booking), class: "btn" %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if @booking.may_cancel? && policy(@booking).cancel? %>
+    <section class="section">
+      <h2 class="section-label">Cancel</h2>
+      <%= form_with url: cancel_booking_path(@booking), method: :post, class: "actions",
+            data: { turbo_confirm: "Cancel this booking? This can't be undone." } do |f| %>
+        <div style="flex: 1; min-width: 220px;">
+          <%= f.select :cancel_reason,
+                [["Plans changed", "changed_plans"], ["No response", "no_response"],
+                 ["The other party didn't show", "no_show"], ["Other", "other"]] %>
+        </div>
+        <%= f.submit "Cancel booking", class: "btn btn--danger" %>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% visible_feedbacks = @booking.visible_feedbacks_for(current_user) %>
+  <% if visible_feedbacks.any? %>
+    <section class="section">
+      <h2 class="section-label">Feedback</h2>
+      <% unless @booking.feedback_revealed? %>
+        <p class="hint" style="margin-bottom: 16px;">Only you can see this until the other party posts theirs.</p>
+      <% end %>
+      <div class="stack">
+        <% visible_feedbacks.each do |fb| %>
+          <div class="card">
+            <p class="meta" style="margin-bottom: 10px;">
+              <%= link_to fb.author.profile.display_name, profile_path(fb.author.profile) %> · <%= fb.rating %>/5
+            </p>
+            <div class="quote"><%= simple_format fb.comment %></div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

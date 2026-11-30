@@ -1,119 +1,130 @@
-<div class="max-w-3xl mx-auto p-6 space-y-8">
-  <div class="flex items-center gap-6">
+<% user = @profile.user %>
+<% own = user == current_user %>
+<% content_for :title, @profile.display_name %>
+
+<header class="page-header">
+  <div class="profile-head">
     <% if @profile.avatar.attached? %>
-      <%= image_tag @profile.avatar.variant(resize_to_fill: [128, 128]), class: "rounded-full" %>
+      <%= image_tag @profile.avatar.variant(resize_to_fill: [224, 224]), class: "avatar", alt: "" %>
     <% else %>
-      <div class="w-32 h-32 rounded-full bg-stone-200"></div>
+      <div class="avatar avatar--empty" aria-hidden="true"><%= @profile.display_name.first.upcase %></div>
     <% end %>
     <div>
-      <h1 class="text-3xl font-semibold"><%= @profile.display_name %></h1>
-      <p class="text-stone-500">
-        <%= @profile.user.role.humanize %><%= " · #{@profile.city}" if @profile.city.present? %>
-      </p>
+      <p class="kicker"><%= user.role.humanize %><%= " · #{@profile.city}" if @profile.city.present? %></p>
+      <h1 class="page-title"><%= @profile.display_name %></h1>
       <% if @profile.instagram.present? %>
-        <p class="text-sm">@<%= @profile.instagram.delete_prefix("@") %></p>
-      <% end %>
-      <% if policy(@profile).update? %>
-        <%= link_to "Edit profile", edit_my_profile_path, class: "text-sm underline" %>
+        <p class="meta" style="margin-top: 8px;">@<%= @profile.instagram.delete_prefix("@") %></p>
       <% end %>
     </div>
   </div>
-
-  <% if @profile.bio.present? %>
-    <section><%= simple_format @profile.bio %></section>
+  <% if policy(@profile).update? %>
+    <%= link_to "Edit profile", edit_my_profile_path, class: "btn btn--ghost" %>
   <% end %>
+</header>
 
-  <% if @profile.shoot_types.any? %>
-    <section>
-      <h2 class="font-semibold mb-2">Shoot types</h2>
-      <div class="flex flex-wrap gap-2">
-        <% @profile.shoot_types.each do |t| %>
-          <span class="px-3 py-1 rounded-full bg-rose-100 text-sm"><%= t.humanize %></span>
+<% if @profile.bio.present? %>
+  <div class="prose"><%= simple_format @profile.bio %></div>
+<% end %>
+
+<% if @profile.shoot_types.any? %>
+  <section class="section">
+    <h2 class="section-label">Shoot types</h2>
+    <div class="tags">
+      <% @profile.shoot_types.each do |t| %>
+        <span class="tag"><%= t.humanize %></span>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% if @profile.boundaries.present? %>
+  <section class="section">
+    <h2 class="section-label">Boundaries</h2>
+    <div class="quote"><%= simple_format @profile.boundaries %></div>
+  </section>
+<% end %>
+
+<% if user.model_role? && (@workshops.any? || own) %>
+  <section class="section">
+    <h2 class="section-label">Workshops</h2>
+    <% if @workshops.any? %>
+      <div class="card-grid">
+        <% @workshops.each do |workshop| %>
+          <%= link_to workshop_path(workshop), class: "card" do %>
+            <p class="card-title">
+              <%= workshop.title %>
+              <% if workshop.draft? %><span class="badge badge--quiet">Draft</span><% end %>
+            </p>
+            <p class="meta" style="margin-top: 6px;">
+              <%= workshop.shoot_type.humanize %> · <%= workshop.location_area %><br>
+              <%= workshop.starts_at.strftime("%a, %b %-d at %-l:%M %p") %>
+            </p>
+            <p class="small" style="margin-top: 10px;">
+              <%= number_to_currency(workshop.price) %> ·
+              <%= workshop.full? ? "Full" : pluralize(workshop.spots_left, "spot") + " left" %>
+            </p>
+          <% end %>
         <% end %>
       </div>
-    </section>
-  <% end %>
-
-  <% if @profile.boundaries.present? %>
-    <section>
-      <h2 class="font-semibold mb-2">Boundaries</h2>
-      <%= simple_format @profile.boundaries %>
-    </section>
-  <% end %>
-
-    <% if @profile.user.model_role? && (@workshops.any? || @profile.user == current_user) %>
-    <section>
-      <div class="flex justify-between items-center mb-2">
-        <h2 class="font-semibold">Workshops</h2>
-        <% if @profile.user == current_user && policy(Workshop).new? %>
-          <%= link_to "Host a workshop", new_workshop_path, class: "text-sm underline" %>
-        <% end %>
-      </div>
-
-      <% if @workshops.any? %>
-        <ul class="space-y-3">
-          <% @workshops.each do |workshop| %>
-            <li class="border rounded p-3">
-              <%= link_to workshop.title, workshop_path(workshop), class: "font-medium underline" %>
-              <% if workshop.draft? %>
-                <span class="text-xs px-2 py-0.5 rounded bg-stone-200">Draft</span>
-              <% end %>
-              <p class="text-sm text-stone-500">
-                <%= workshop.shoot_type.humanize %> ·
-                <%= workshop.starts_at.strftime("%a, %b %-d at %-l:%M %p") %> ·
-                <%= workshop.location_area %>
-              </p>
-              <p class="text-sm">
-                <%= number_to_currency(workshop.price) %> ·
-                <%= workshop.full? ? "Full" : pluralize(workshop.spots_left, "spot") + " left" %>
-              </p>
-            </li>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="text-stone-500">
-          <% if policy(Workshop).new? %>
-            No upcoming workshops.
-          <% else %>
-            You can host workshops once you have <%= Workshop::MIN_CREDITS_TO_HOST %> credited sessions.
-          <% end %>
-        </p>
-      <% end %>
-    </section>
-  <% end %>
-
-  <% if @profile.portfolio_images.attached? %>
-    <section class="grid grid-cols-2 md:grid-cols-3 gap-2">
-      <% @profile.portfolio_images.each do |img| %>
-        <%= image_tag img.variant(resize_to_limit: [600, 600]), class: "w-full object-cover" %>
-      <% end %>
-    </section>
-  <% end %>
-
-  <section>
-    <h2 class="font-semibold mb-2">Credits (<%= @credits.size + @workshop_credits.size %>)</h2>
-    <% if @credits.any? || @workshop_credits.any? %>
-      <ul class="space-y-1">
-        <% @credits.each do |b| %>
-          <% other = b.model_id == @profile.user_id ? b.photographer : b.model %>
-          <li>
-            <%= link_to other.profile.display_name, profile_path(other.profile), class: "underline" %>
-            <span class="text-stone-500 text-sm">· <%= b.updated_at.to_date.to_fs(:long) %></span>
-          </li>
-        <% end %>
-        <% @workshop_credits.each do |spot| %>
-          <% other = spot.photographer_id == @profile.user_id ? spot.workshop.host : spot.photographer %>
-          <li>
-            <%= link_to other.profile.display_name, profile_path(other.profile), class: "underline" %>
-            <span class="text-stone-500 text-sm">
-              · Workshop: <%= spot.workshop.title %> · <%= spot.workshop.starts_at.to_date.to_fs(:long) %>
-            </span>
-          </li>
-        <% end %>
-      </ul>
+    <% elsif policy(Workshop).new? %>
+      <p class="empty">No upcoming workshops.</p>
     <% else %>
-      <p class="text-stone-500">No credited sessions yet.</p>
+      <p class="empty">You can host workshops once you have <%= Workshop::MIN_CREDITS_TO_HOST %> credited sessions.</p>
+    <% end %>
+    <% if own && policy(Workshop).new? %>
+      <div class="actions" style="margin-top: 16px;">
+        <%= link_to "Host a workshop", new_workshop_path, class: "btn" %>
+      </div>
     <% end %>
   </section>
-  
-</div>
+<% end %>
+
+<% if @profile.portfolio_images.attached? %>
+  <section class="section">
+    <h2 class="section-label">Portfolio</h2>
+    <div class="gallery" data-controller="lightbox">
+      <% @profile.portfolio_images.each_with_index do |img, i| %>
+        <button type="button" class="gallery-item"
+                data-lightbox-target="item"
+                data-action="lightbox#open"
+                data-lightbox-index-param="<%= i %>"
+                data-full="<%= url_for(img.variant(resize_to_limit: [2400, 2400])) %>">
+          <%= image_tag img.variant(resize_to_limit: [800, 800]), alt: "Portfolio photo #{i + 1}", loading: "lazy" %>
+        </button>
+      <% end %>
+
+      <dialog class="lightbox" data-lightbox-target="dialog"
+              data-action="click->lightbox#backdrop close->lightbox#closed keydown@window->lightbox#key touchstart->lightbox#touchStart touchend->lightbox#touchEnd">
+        <img class="lightbox-image" data-lightbox-target="image" alt="">
+        <button type="button" class="lightbox-close" data-action="lightbox#close" aria-label="Close">&times;</button>
+        <button type="button" class="lightbox-nav lightbox-prev" data-action="lightbox#prev" aria-label="Previous photo">&lsaquo;</button>
+        <button type="button" class="lightbox-nav lightbox-next" data-action="lightbox#next" aria-label="Next photo">&rsaquo;</button>
+        <p class="lightbox-count" data-lightbox-target="count"></p>
+      </dialog>
+    </div>
+  </section>
+<% end %>
+
+<section class="section">
+  <h2 class="section-label">Credits (<%= @credits.size + @workshop_credits.size %>)</h2>
+  <% if @credits.any? || @workshop_credits.any? %>
+    <ul class="list-plain">
+      <% @credits.each do |b| %>
+        <% other = b.model_id == @profile.user_id ? b.photographer : b.model %>
+        <li class="list-row">
+          <%= link_to other.profile.display_name, profile_path(other.profile) %>
+          <span class="meta">Session · <%= b.updated_at.to_date.to_fs(:long) %></span>
+        </li>
+      <% end %>
+      <% @workshop_credits.each do |spot| %>
+        <% other = spot.photographer_id == @profile.user_id ? spot.workshop.host : spot.photographer %>
+        <li class="list-row">
+          <%= link_to other.profile.display_name, profile_path(other.profile) %>
+          <span class="meta">Workshop: <%= spot.workshop.title %> · <%= spot.workshop.starts_at.to_date.to_fs(:long) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="empty">No credited sessions yet.</p>
+  <% end %>
+</section>

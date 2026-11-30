@@ -25,7 +25,7 @@ class ProfilesController < ApplicationController
     new_images = Array(params.dig(:profile, :portfolio_images)).compact_blank
 
     if @profile.update(profile_params)
-      @profile.profile_images.attach(new_images) if new_images.any?
+      @profile.portfolio_images.attach(new_images) if new_images.any?
       redirect_to profile_path(@profile), notice: "Profile updated."
     else
       render :edit, status: :unprocessable_entity

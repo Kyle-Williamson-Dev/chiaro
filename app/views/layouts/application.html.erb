@@ -11,43 +11,55 @@
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <%= stylesheet_link_tag "chiaro", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <nav style="padding: 1rem; border-bottom: 1px solid #ccc;">
-      <% if user_signed_in? %>
-        Signed in as <%= current_user.email %> (<%= current_user.role %>)
-        <%= link_to "My profile", profile_path(current_user.profile) %>
-        <%= link_to "Workshops", workshops_path %>
-        <% if current_user.admin_role? %>
-          <%= link_to "Applications", admin_members_path %>
+  <body class="app-body">
+    <header class="app-nav">
+      <div class="app-nav-inner">
+        <%= link_to "Chiaro", (user_signed_in? ? bookings_path : root_path), class: "app-logo" %>
+
+        <% if user_signed_in? %>
+          <nav class="app-nav-links" aria-label="Main">
+            <%= nav_link "Bookings", bookings_path %>
+            <%= nav_link "Workshops", workshops_path %>
+            <%= nav_link "My profile", profile_path(current_user.profile) %>
+            <% if current_user.admin_role? %>
+              <%= nav_link "Applications", admin_members_path %>
+            <% end %>
+          </nav>
+          <div class="app-nav-user">
+            <span class="app-nav-name"><%= current_user.display_name %></span>
+            <span class="badge badge--quiet"><%= current_user.role.humanize %></span>
+            <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "btn btn--ghost btn--small" %>
+          </div>
+        <% else %>
+          <div class="actions">
+            <%= link_to "Sign in", new_user_session_path, class: "btn btn--ghost btn--small" %>
+            <%= link_to "Apply", new_user_registration_path, class: "btn btn--small" %>
+          </div>
         <% end %>
-        <%= button_to "Sign out", destroy_user_session_path, method: :delete %>
-      <% else %>
-        <%= link_to "Sign in", new_user_session_path %>
-        <%= link_to "Sign up", new_user_registration_path %>
-      <% end %>
-    </nav>
-    
-    <% flash.each do |type, msg| %>
-      <div class="container mx-auto mt-4 px-5">
-        <p class="p-3 rounded <%= type.to_s == 'alert' ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800' %>">
-          <%= msg %>
-        </p>
+      </div>
+    </header>
+
+    <% if flash.any? %>
+      <div class="flash-stack">
+        <% flash.each do |type, msg| %>
+          <p class="flash <%= 'flash--alert' if type.to_s == 'alert' %>" role="status"><%= msg %></p>
+        <% end %>
       </div>
     <% end %>
 
-    <main class="container mx-auto mt-28 px-5 flex">
+    <main class="page">
       <%= yield %>
     </main>
   </body>
