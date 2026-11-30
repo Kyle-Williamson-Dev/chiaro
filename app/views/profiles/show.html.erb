@@ -41,6 +41,47 @@
     </section>
   <% end %>
 
+    <% if @profile.user.model_role? && (@workshops.any? || @profile.user == current_user) %>
+    <section>
+      <div class="flex justify-between items-center mb-2">
+        <h2 class="font-semibold">Workshops</h2>
+        <% if @profile.user == current_user && policy(Workshop).new? %>
+          <%= link_to "Host a workshop", new_workshop_path, class: "text-sm underline" %>
+        <% end %>
+      </div>
+
+      <% if @workshops.any? %>
+        <ul class="space-y-3">
+          <% @workshops.each do |workshop| %>
+            <li class="border rounded p-3">
+              <%= link_to workshop.title, workshop_path(workshop), class: "font-medium underline" %>
+              <% if workshop.draft? %>
+                <span class="text-xs px-2 py-0.5 rounded bg-stone-200">Draft</span>
+              <% end %>
+              <p class="text-sm text-stone-500">
+                <%= workshop.shoot_type.humanize %> ·
+                <%= workshop.starts_at.strftime("%a, %b %-d at %-l:%M %p") %> ·
+                <%= workshop.location_area %>
+              </p>
+              <p class="text-sm">
+                <%= number_to_currency(workshop.price) %> ·
+                <%= workshop.full? ? "Full" : pluralize(workshop.spots_left, "spot") + " left" %>
+              </p>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-stone-500">
+          <% if policy(Workshop).new? %>
+            No upcoming workshops.
+          <% else %>
+            You can host workshops once you have <%= Workshop::MIN_CREDITS_TO_HOST %> credited sessions.
+          <% end %>
+        </p>
+      <% end %>
+    </section>
+  <% end %>
+
   <% if @profile.portfolio_images.attached? %>
     <section class="grid grid-cols-2 md:grid-cols-3 gap-2">
       <% @profile.portfolio_images.each do |img| %>

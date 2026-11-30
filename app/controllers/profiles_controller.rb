@@ -7,6 +7,14 @@ class ProfilesController < ApplicationController
     authorize @profile
     @credits = @profile.user.credited_bookings
                        .includes(model: :profile, photographer: :profile)
+    host = @profile.user
+    @workshops =
+      if host.model_role?
+        scope = host.hosted_workshops.upcoming.where.not(status: :cancelled)
+        host == current_user ? scope : scope.where(status: :published)
+      else
+        Workshop.none
+      end
   end
 
   def edit; end

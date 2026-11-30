@@ -52,4 +52,16 @@ RSpec.describe "Workshops", type: :request do
     get workshop_path(workshop)
     expect(response).to redirect_to(root_path).or redirect_to(bookings_path)
   end
+
+  it "shows published workshops on the host's profile, but not drafts" do
+    workshop # creates the published one
+    Workshop.create!(host: host, title: "Secret draft", description: "Not ready yet.",
+                     shoot_type: Profile::SHOOT_TYPES.first, starts_at: 2.weeks.from_now, capacity: 2,
+                     price: 100, location_area: "Denver", address: "9 Hidden Ln", status: :draft)
+
+    sign_in photographer
+    get profile_path(host.profile)
+    expect(response.body).to include("Window light")
+    expect(response.body).not_to include("Secret draft")
+  end
 end
