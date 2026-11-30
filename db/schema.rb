@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_043739) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_004637) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -116,6 +116,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_043739) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  create_table "workshop_feedbacks", force: :cascade do |t|
+    t.bigint "workshop_spot_id", null: false
+    t.bigint "author_id", null: false
+    t.integer "rating", null: false
+    t.text "comment", null: false
+    t.string "credited_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_workshop_feedbacks_on_author_id"
+    t.index ["workshop_spot_id", "author_id"], name: "index_workshop_feedbacks_on_workshop_spot_id_and_author_id", unique: true
+    t.index ["workshop_spot_id"], name: "index_workshop_feedbacks_on_workshop_spot_id"
+  end
+
   create_table "workshop_spots", force: :cascade do |t|
     t.bigint "workshop_id", null: false
     t.bigint "photographer_id", null: false
@@ -142,6 +155,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_043739) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "status", default: 0, null: false
+    t.datetime "completed_at"
     t.index ["host_id"], name: "index_workshops_on_host_id"
     t.index ["status"], name: "index_workshops_on_status"
   end
@@ -157,6 +171,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_043739) do
   add_foreign_key "profiles", "users"
   add_foreign_key "safety_reports", "bookings"
   add_foreign_key "safety_reports", "users", column: "reporter_id"
+  add_foreign_key "workshop_feedbacks", "users", column: "author_id"
+  add_foreign_key "workshop_feedbacks", "workshop_spots"
   add_foreign_key "workshop_spots", "users", column: "photographer_id"
   add_foreign_key "workshop_spots", "workshops"
   add_foreign_key "workshops", "users", column: "host_id"

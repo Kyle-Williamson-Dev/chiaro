@@ -8,6 +8,11 @@ class WorkshopsController < ApplicationController
 
   def show
     authorize @workshop
+    @spots = @workshop.spots.where.not(status: :cancelled)
+                      .includes(feedbacks: :author, photographer: :profile)
+    unless @workshop.host == current_user || current_user.admin_role?
+      @spots = @spots.where(photographer: current_user)
+    end
   end
 
   def new
@@ -77,6 +82,24 @@ class WorkshopsController < ApplicationController
     authorize @workshop
     @workshop.reserved_spots.find_by!(photographer: current_user).cancel!
     redirect_to @workshop, notice: "You've given up your spot."
+  end
+
+  def complete
+    authorize @workshop
+    @workshop.complete!
+    redirect_to @workshop, notice: "Workshop complete. Feedback is now open for everyone who attended."
+  end
+
+  def no_show
+    authorize @workshop, :mark_no_show?
+    spot = @workshop.reserved_spots.find(params[:spot_id])
+
+    if spot.feedbacks.exists?
+      redirect_to @workshop, alert: "Feedback has already been posted for this spot."
+    else
+      spot.mark_no_show!
+      redirect_to @workshop, notice: "#{spot.photographer.display_name} marked as a no-show."
+    end
   end
 
   private

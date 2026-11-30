@@ -91,8 +91,8 @@
   <% end %>
 
   <section>
-    <h2 class="font-semibold mb-2">Credits (<%= @credits.size %>)</h2>
-    <% if @credits.any? %>
+    <h2 class="font-semibold mb-2">Credits (<%= @credits.size + @workshop_credits.size %>)</h2>
+    <% if @credits.any? || @workshop_credits.any? %>
       <ul class="space-y-1">
         <% @credits.each do |b| %>
           <% other = b.model_id == @profile.user_id ? b.photographer : b.model %>
@@ -101,9 +101,19 @@
             <span class="text-stone-500 text-sm">· <%= b.updated_at.to_date.to_fs(:long) %></span>
           </li>
         <% end %>
+        <% @workshop_credits.each do |spot| %>
+          <% other = spot.photographer_id == @profile.user_id ? spot.workshop.host : spot.photographer %>
+          <li>
+            <%= link_to other.profile.display_name, profile_path(other.profile), class: "underline" %>
+            <span class="text-stone-500 text-sm">
+              · Workshop: <%= spot.workshop.title %> · <%= spot.workshop.starts_at.to_date.to_fs(:long) %>
+            </span>
+          </li>
+        <% end %>
       </ul>
     <% else %>
       <p class="text-stone-500">No credited sessions yet.</p>
     <% end %>
   </section>
+  
 </div>

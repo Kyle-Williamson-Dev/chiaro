@@ -1,0 +1,37 @@
+<div class="w-full max-w-xl">
+  <h1 class="text-2xl font-bold mb-1">Workshop feedback</h1>
+  <p class="mb-4 text-gray-600">
+    <%= @spot.workshop.title %> with <%= @spot.other_party_for(current_user).display_name %>.
+    They won't see this until they've posted theirs.
+  </p>
+
+  <%= form_with model: @feedback, url: workshop_spot_workshop_feedbacks_path(@spot), local: true do |f| %>
+    <% if @feedback.errors.any? %>
+      <div class="text-red-600 mb-4">
+        <ul>
+          <% @feedback.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="mb-4">
+      <%= f.label :rating, class: "block font-medium mb-1" %>
+      <%= f.select :rating, (1..5).to_a.reverse, { prompt: "Choose a rating" },
+            { class: "border rounded px-3 py-2 w-full" } %>
+    </div>
+
+    <div class="mb-4">
+      <%= f.label :comment, class: "block font-medium mb-1" %>
+      <%= f.text_area :comment, rows: 5, class: "border rounded px-3 py-2 w-full" %>
+    </div>
+
+    <div class="mb-4">
+      <%= f.label :credited_name, "How should they be credited? (optional)", class: "block font-medium mb-1" %>
+      <%= f.text_field :credited_name, class: "border rounded px-3 py-2 w-full" %>
+    </div>
+
+    <%= f.submit "Submit feedback", class: "px-4 py-2 bg-black text-white rounded" %>
+  <% end %>
+</div>

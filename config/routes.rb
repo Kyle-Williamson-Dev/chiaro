@@ -7,8 +7,15 @@ Rails.application.routes.draw do
       post :cancel
       post :reserve
       post :leave
+      post :complete
+      post :no_show
     end
   end
+
+  resources :workshop_spots, only: [] do
+    resources :workshop_feedbacks, only: [:new, :create]
+  end
+
   resource  :profile,  only: [:edit, :update], as: :my_profile
   resources :profiles, only: [:show]           # /profiles/:id, which is anyone's
   resources :bookings, only: [:index, :show, :new, :create] do

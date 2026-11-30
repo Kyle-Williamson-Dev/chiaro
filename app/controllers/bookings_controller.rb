@@ -68,12 +68,14 @@ class BookingsController < ApplicationController
   private
 
   def require_feedback_first
-    pending = current_user.bookings_awaiting_feedback.first
-    return unless pending
-
-    other = pending.model == current_user ? pending.photographer : pending.model
-    redirect_to new_booking_feedback_path(pending),
-      alert: "Leave feedback for your session with #{other.display_name} to book again."
+    if (pending = current_user.bookings_awaiting_feedback.first)
+      other = pending.model == current_user ? pending.photographer : pending.model
+      redirect_to new_booking_feedback_path(pending),
+        alert: "Leave feedback for your session with #{other.display_name} to book again."
+    elsif (spot = current_user.workshop_spots_awaiting_feedback.first)
+      redirect_to new_workshop_spot_workshop_feedback_path(spot),
+        alert: "Leave feedback for your workshop with #{spot.other_party_for(current_user).display_name} to book again."
+    end
   end
 
   # The form field for the other person: models pick a photographer, photographers pick a model.

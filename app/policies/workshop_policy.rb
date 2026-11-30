@@ -4,7 +4,7 @@ class WorkshopPolicy < ApplicationPolicy
   end
 
   def show?
-    host_or_admin? || record.published? || record.attending?(user)
+    host_or_admin? || !record.draft?
   end
 
   def new?
@@ -20,7 +20,7 @@ class WorkshopPolicy < ApplicationPolicy
   end
 
   def update?
-    record.host == user && !record.cancelled?
+    record.host == user && (record.draft? || record.published?)
   end
 
   def publish?
@@ -28,9 +28,18 @@ class WorkshopPolicy < ApplicationPolicy
   end
 
   def cancel?
-    host_or_admin? && !record.cancelled?
+    host_or_admin? && (record.draft? || record.published?)
   end
 
+  def complete?
+    record.host == user && record.published? && record.starts_at <= Time.current
+  end
+
+  def mark_no_show?
+    record.host == user && (record.published? || record.completed?) &&
+      record.starts_at <= Time.current
+  end
+  
   # Approved photographers, published and upcoming, room left, not already in, no feedback owed.
   def reserve?
     user.photographer_role? &&

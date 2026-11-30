@@ -33,16 +33,31 @@ class User < ApplicationRecord
            .where.not(id: SafetyReport.where(reporter_id: id).select(:booking_id))
   end
 
+  # Spots from completed workshops where this user (host or photographer) hasn't posted yet.
+  def workshop_spots_awaiting_feedback
+    WorkshopSpot.joins(:workshop)
+                .where(status: :reserved, workshops: { status: Workshop.statuses[:completed] })
+                .where("workshop_spots.photographer_id = :id OR workshops.host_id = :id", id: id)
+                .where.not(id: WorkshopFeedback.where(author_id: id).select(:workshop_spot_id))
+  end
+
   def has_pending_feedback?
-    bookings_awaiting_feedback.exists?
+    bookings_awaiting_feedback.exists? || workshop_spots_awaiting_feedback.exists?
   end
 
   has_one :profile, dependent: :destroy
   after_create :create_default_profile
 
+  # Counts toward hosting eligibility, so it stays one-on-one bookings only.
   def credited_bookings
     Booking.where(status: :credited)
          .where("model_id = :id OR photographer_id = :id", id: id)
+  end
+
+  # Workshop credits show on profiles but don't count toward hosting.
+  def credited_workshop_spots
+    WorkshopSpot.credited.joins(:workshop)
+                .where("workshop_spots.photographer_id = :id OR workshops.host_id = :id", id: id)
   end
 
   def display_name

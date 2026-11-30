@@ -4,7 +4,7 @@ class Workshop < ApplicationRecord
 
   belongs_to :host, class_name: "User"
 
-  enum :status, { draft: 0, published: 1, cancelled: 2 }
+  enum :status, { draft: 0, published: 1, cancelled: 2, completed: 3 }
 
   has_many :spots, class_name: "WorkshopSpot", dependent: :destroy
   has_many :reserved_spots, -> { reserved }, class_name: "WorkshopSpot"
@@ -43,6 +43,10 @@ class Workshop < ApplicationRecord
   def address_visible_to?(user)
     user == host || user.admin_role? || attending?(user)
   end
+
+  def complete!
+    update!(status: :completed, completed_at: Time.current)
+  end 
 
   private
 

@@ -46,17 +46,50 @@
       <%= button_to "Give up my spot", leave_workshop_path(@workshop), class: "px-4 py-2 border rounded",
             form: { data: { turbo_confirm: "Give up your spot?" } } %>
     <% end %>
+    <% if policy(@workshop).complete? %>
+      <%= button_to "Mark as completed", complete_workshop_path(@workshop), class: "px-4 py-2 bg-black text-white rounded",
+            form: { data: { turbo_confirm: "Mark this workshop as completed? This will allow attendees to leave feedback." } } %> 
+    <% end %>
   </div>
 
   <% if current_user.photographer_role? && current_user.has_pending_feedback? && !@workshop.attending?(current_user) %>
     <p class="text-gray-600 mb-4">Leave your outstanding feedback to reserve workshop spots.</p>
   <% end %>
 
-  <% if @workshop.host == current_user && @workshop.attendees.any? %>
-    <h2 class="font-bold">Who's coming</h2>
-    <ul>
-      <% @workshop.attendees.includes(:profile).each do |photographer| %>
-        <li><%= link_to photographer.display_name, profile_path(photographer.profile), class: "underline" %></li>
+  <% if @spots.any? %>
+    <h2 class="font-bold mb-2"><%= @workshop.host == current_user ? "Attendees" : "Your spot" %></h2>
+    <ul class="space-y-4 mb-6">
+      <% @spots.each do |spot| %>
+        <% other = spot.party?(current_user) ? spot.other_party_for(current_user) : spot.photographer %>
+        <li class="border rounded p-3">
+          <p>
+            <%= link_to other.display_name, profile_path(other.profile), class: "underline" %>
+            <span class="text-sm text-gray-500">· <%= spot.status.humanize %></span>
+          </p>
+
+          <div class="flex gap-2 mt-2">
+            <% if policy(WorkshopFeedback.new(workshop_spot: spot)).create? %>
+              <%= link_to "Leave feedback for #{other.display_name}",
+                    new_workshop_spot_workshop_feedback_path(spot),
+                    class: "px-3 py-1 bg-black text-white rounded" %>
+            <% end %>
+            <% if spot.reserved? && spot.feedbacks.empty? && policy(@workshop).mark_no_show? %>
+              <%= button_to "No-show", no_show_workshop_path(@workshop), params: { spot_id: spot.id },
+                    class: "px-3 py-1 border rounded",
+                    form: { data: { turbo_confirm: "Mark #{spot.photographer.display_name} as a no-show?" } } %>
+            <% end %>
+          </div>
+
+          <% spot.visible_feedbacks_for(current_user).each do |fb| %>
+            <div class="mt-3 text-sm">
+              <strong><%= fb.author.display_name %></strong> · <%= fb.rating %>/5
+              <%= simple_format fb.comment %>
+            </div>
+          <% end %>
+          <% if !spot.both_sides_posted? && spot.feedbacks.any? { |fb| fb.author_id == current_user.id } %>
+            <p class="text-sm text-gray-500">Only you can see this until the other person posts theirs.</p>
+          <% end %>
+        </li>
       <% end %>
     </ul>
   <% end %>

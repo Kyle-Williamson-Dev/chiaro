@@ -8,6 +8,8 @@ class ProfilesController < ApplicationController
     @credits = @profile.user.credited_bookings
                        .includes(model: :profile, photographer: :profile)
     host = @profile.user
+    @workshop_credits = @profile.user.credited_workshop_spots
+                        .includes(photographer: :profile, workshop: { host: :profile })
     @workshops =
       if host.model_role?
         scope = host.hosted_workshops.upcoming.where.not(status: :cancelled)

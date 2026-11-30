@@ -1,8 +1,9 @@
 class WorkshopSpot < ApplicationRecord
   belongs_to :workshop
   belongs_to :photographer, class_name: "User"
+  has_many :feedbacks, class_name: "WorkshopFeedback", dependent: :destroy
 
-  enum :status, { reserved: 0, cancelled: 1 }
+  enum :status, { reserved: 0, cancelled: 1, no_show: 2, credited: 3 }
 
   validates :photographer_id, uniqueness: { scope: :workshop_id }
   validate :photographer_must_be_a_photographer
@@ -10,6 +11,28 @@ class WorkshopSpot < ApplicationRecord
 
   def cancel!
     update!(status: :cancelled, cancelled_at: Time.current)
+  end
+
+  def mark_no_show!
+    update!(status: :no_show)
+  end
+
+  def party?(user)
+    user.present? && (user == photographer || user == workshop.host)
+  end
+
+  def other_party_for(user)
+    user == photographer ? workshop.host : photographer
+  end
+
+  def both_sides_posted?
+    feedbacks.distinct.count(:author_id) >= 2
+  end
+
+  # Hidden until both have posted, then visible to the two of them (and admins).
+  def visible_feedbacks_for(user)
+    return feedbacks if both_sides_posted? || user.admin_role?
+    feedbacks.where(author: user)
   end
 
   private
