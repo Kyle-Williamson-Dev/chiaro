@@ -39,4 +39,10 @@ RSpec.describe "Profiles", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(other.display_name)
   end
+
+  it "loads the edit page" do
+    sign_in user
+    get edit_my_profile_path
+    expect(response).to have_http_status(:ok)
+  end
 end

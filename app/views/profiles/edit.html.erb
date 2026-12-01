@@ -66,16 +66,49 @@
     </div>
 
     <div class="field">
-      <%= f.label :portfolio_images, "Add portfolio images" %>
-      <%= f.file_field :portfolio_images, multiple: true, accept: "image/*" %>
-      <span class="hint">
-        New images are added to your gallery<%= " (#{@profile.portfolio_images.count} so far)" if @profile.portfolio_images.attached? %>.
-      </span>
+      <%= f.label :new_photos, "Add portfolio photos" %>
+      <%= f.file_field :new_photos, multiple: true, accept: "image/*" %>
+      <span class="hint">New photos are added to your gallery. Manage them below.</span>
     </div>
 
     <div class="actions">
       <%= f.submit "Save profile", class: "btn" %>
       <%= link_to "Cancel", profile_path(@profile), class: "btn btn--ghost" %>
     </div>
+  <% end %>
+
+  <% if @profile.photos.any? %>
+    <section class="section">
+      <h2 class="section-label">Your photos</h2>
+      <% if current_user.model_role? %>
+        <p class="hint" style="margin-bottom: 16px;">
+          Photographers you aren't connected with only see your previews
+          (<%= @profile.photos.previews.count %> of <%= PortfolioImage::MAX_PREVIEWS %> used).
+        </p>
+      <% end %>
+
+      <div class="photo-manage">
+        <% @profile.photos.each do |photo| %>
+          <div class="photo-manage-item">
+            <img src="<%= portfolio_photo_path(photo, size: :thumb) %>" alt="" loading="lazy">
+            <div class="actions">
+              <% if current_user.model_role? %>
+                <% if photo.preview? %>
+                  <span class="badge badge--brass">Preview</span>
+                  <%= button_to "Unmark", portfolio_photo_path(photo), method: :patch,
+                        params: { preview: "0" }, class: "btn btn--ghost btn--small" %>
+                <% else %>
+                  <%= button_to "Make preview", portfolio_photo_path(photo), method: :patch,
+                        params: { preview: "1" }, class: "btn btn--ghost btn--small" %>
+                <% end %>
+              <% end %>
+              <%= button_to "Delete", portfolio_photo_path(photo), method: :delete,
+                    class: "btn btn--danger btn--small",
+                    form: { data: { turbo_confirm: "Delete this photo?" } } %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </section>
   <% end %>
 </div>
