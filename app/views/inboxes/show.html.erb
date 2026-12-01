@@ -1,0 +1,103 @@
+<% content_for :title, "Inbox" %>
+
+<header class="page-header">
+  <div>
+    <p class="kicker">Waiting on you</p>
+    <h1 class="page-title">Inbox</h1>
+  </div>
+</header>
+
+<% if inbox.empty? %>
+  <p class="empty">You're all caught up.</p>
+<% end %>
+
+<% if inbox.connection_requests.any? %>
+  <section class="section">
+    <h2 class="section-label">Connection requests</h2>
+    <div class="card-list">
+      <% inbox.connection_requests.each do |c| %>
+        <div class="card actions" style="justify-content: space-between;">
+          <div>
+            <%= link_to c.requester.display_name, profile_path(c.requester.profile), class: "card-title" %>
+            <p class="meta"><%= c.requester.role.humanize %> · asked <%= time_ago_in_words(c.created_at) %> ago</p>
+          </div>
+          <div class="actions">
+            <%= button_to "Accept", accept_connection_path(c), class: "btn btn--small" %>
+            <%= button_to "Decline", decline_connection_path(c), class: "btn btn--ghost btn--small" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% if inbox.booking_requests.any? %>
+  <section class="section">
+    <h2 class="section-label">Booking requests</h2>
+    <ul class="list-plain">
+      <% inbox.booking_requests.each do |b| %>
+        <% other = b.model == current_user ? b.photographer : b.model %>
+        <li class="list-row">
+          <span><%= other.display_name %> wants to book a session</span>
+          <%= link_to "Review", booking_path(b), class: "btn btn--small" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if inbox.bookings_owing_feedback.any? || inbox.workshop_spots_owing_feedback.any? %>
+  <section class="section">
+    <h2 class="section-label">Feedback you owe</h2>
+    <p class="hint" style="margin-bottom: 12px;">You can't book or reserve again until these are done.</p>
+    <ul class="list-plain">
+      <% inbox.bookings_owing_feedback.each do |b| %>
+        <% other = b.model == current_user ? b.photographer : b.model %>
+        <li class="list-row">
+          <span>Session with <%= other.display_name %></span>
+          <%= link_to "Leave feedback", new_booking_feedback_path(b), class: "btn btn--small" %>
+        </li>
+      <% end %>
+      <% inbox.workshop_spots_owing_feedback.each do |spot| %>
+        <li class="list-row">
+          <span><%= spot.workshop.title %> with <%= spot.other_party_for(current_user).display_name %></span>
+          <%= link_to "Leave feedback", new_workshop_spot_workshop_feedback_path(spot), class: "btn btn--small" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if inbox.workshops_to_complete.any? %>
+  <section class="section">
+    <h2 class="section-label">Workshops to close out</h2>
+    <ul class="list-plain">
+      <% inbox.workshops_to_complete.each do |w| %>
+        <li class="list-row">
+          <span><%= w.title %> · <%= w.starts_at.to_date.to_fs(:long) %></span>
+          <%= link_to "Mark complete", workshop_path(w), class: "btn btn--small" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if current_user.admin_role? && (inbox.pending_applications.any? || inbox.pending_reports.any?) %>
+  <section class="section">
+    <h2 class="section-label">Admin</h2>
+    <ul class="list-plain">
+      <% if inbox.pending_reports.any? %>
+        <li class="list-row">
+          <span><%= pluralize(inbox.pending_reports.count, "safety report") %> to review</span>
+          <%= link_to "Review", admin_safety_reports_path, class: "btn btn--small" %>
+        </li>
+      <% end %>
+      <% if inbox.pending_applications.any? %>
+        <li class="list-row">
+          <span><%= pluralize(inbox.pending_applications.count, "application") %> waiting</span>
+          <%= link_to "Review", admin_members_path, class: "btn btn--small" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

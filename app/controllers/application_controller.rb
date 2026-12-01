@@ -7,6 +7,12 @@ class ApplicationController < ActionController::Base
 
   before_action :configure_permitted_parameters, if: :devise_controller?
 
+  helper_method :inbox
+
+  def inbox
+    @inbox ||= Inbox.new(current_user)
+  end
+  
   protected
 
   def configure_permitted_parameters

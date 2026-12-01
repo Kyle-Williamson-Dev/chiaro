@@ -40,6 +40,8 @@ Rails.application.routes.draw do
 
   resources :portfolio_photos, only: [:show, :update, :destroy]
 
+  resource :inbox, only: [:show]
+
   namespace :admin do
     resources :members, only: [:index] do
       member do

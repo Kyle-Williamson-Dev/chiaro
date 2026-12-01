@@ -1,0 +1,47 @@
+class Inbox
+  def initialize(user)
+    @user = user
+  end
+
+  def connection_requests
+    @user.received_connections.pending.includes(requester: :profile).order(created_at: :desc)
+  end
+
+  # Requested bookings where the other person asked, so it's yours to confirm.
+  def booking_requests
+    Booking.requested
+           .where("model_id = :id OR photographer_id = :id", id: @user.id)
+           .where.not(requester_id: @user.id)
+           .includes(model: :profile, photographer: :profile)
+  end
+
+  def bookings_owing_feedback
+    @user.bookings_awaiting_feedback.includes(model: :profile, photographer: :profile)
+  end
+
+  def workshop_spots_owing_feedback
+    @user.workshop_spots_awaiting_feedback.includes(photographer: :profile, workshop: { host: :profile })
+  end
+
+  def workshops_to_complete
+    @user.hosted_workshops.published.where("starts_at <= ?", Time.current)
+  end
+
+  def pending_applications
+    @user.admin_role? ? User.application_pending : User.none
+  end
+
+  def pending_reports
+    @user.admin_role? ? SafetyReport.pending_review : SafetyReport.none
+  end
+
+  def count
+    @count ||= [connection_requests, booking_requests, bookings_owing_feedback,
+                workshop_spots_owing_feedback, workshops_to_complete,
+                pending_applications, pending_reports].sum(&:count)
+  end
+
+  def empty?
+    count.zero?
+  end
+end

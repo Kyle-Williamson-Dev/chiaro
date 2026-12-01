@@ -34,10 +34,14 @@
                   aria-expanded="false" aria-controls="app-nav-menu">
             <span class="app-nav-toggle-bars" aria-hidden="true"></span>
             Menu
+            <% if inbox.count.positive? %><span class="nav-count"><%= inbox.count %></span><% end %>
           </button>
 
           <div class="app-nav-menu" id="app-nav-menu">
             <nav class="app-nav-links" aria-label="Main">
+              <%= link_to inbox_path, "aria-current": (request.path.start_with?(inbox_path) ? "page" : nil) do %>
+                Inbox<% if inbox.count.positive? %><span class="nav-count"><%= inbox.count %></span><% end %>
+              <% end %>
               <%= nav_link "Members", members_path %>
               <%= nav_link "Bookings", bookings_path %>
               <%= nav_link "Workshops", workshops_path %>

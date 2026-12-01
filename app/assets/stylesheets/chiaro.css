@@ -538,3 +538,19 @@ html { background: var(--ink); }
   .app-nav-user { padding-top: 16px; flex-wrap: wrap; }
   .app-nav-user .button_to { margin-left: auto; }
 }
+
+/* ── Inbox count ────────────────────────────────────────── */
+
+.nav-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  font: 600 11px/1 var(--sans);
+  color: var(--ink);
+  background: var(--brass);
+  border-radius: 10px;
+  vertical-align: 1px;
+}
