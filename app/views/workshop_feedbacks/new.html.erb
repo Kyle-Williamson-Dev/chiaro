@@ -1,13 +1,19 @@
-<div class="w-full max-w-xl">
-  <h1 class="text-2xl font-bold mb-1">Workshop feedback</h1>
-  <p class="mb-4 text-gray-600">
-    <%= @spot.workshop.title %> with <%= @spot.other_party_for(current_user).display_name %>.
-    They won't see this until they've posted theirs.
-  </p>
+<% other = @spot.other_party_for(current_user) %>
+<% content_for :title, "Workshop feedback" %>
 
-  <%= form_with model: @feedback, url: workshop_spot_workshop_feedbacks_path(@spot), local: true do |f| %>
+<div class="narrow">
+  <header class="page-header">
+    <div>
+      <p class="kicker">Workshop feedback</p>
+      <h1 class="page-title"><%= @spot.workshop.title %> with <em><%= other.display_name %></em></h1>
+      <p class="lede">They won't see this until they've posted theirs. Once both are in, it's credited on both profiles.</p>
+    </div>
+  </header>
+
+  <%= form_with model: @feedback, url: workshop_spot_workshop_feedbacks_path(@spot), local: true, class: "form" do |f| %>
     <% if @feedback.errors.any? %>
-      <div class="text-red-600 mb-4">
+      <div class="errors" role="alert">
+        <strong><%= pluralize(@feedback.errors.count, "thing") %> to fix</strong>
         <ul>
           <% @feedback.errors.full_messages.each do |msg| %>
             <li><%= msg %></li>
@@ -16,22 +22,22 @@
       </div>
     <% end %>
 
-    <div class="mb-4">
-      <%= f.label :rating, class: "block font-medium mb-1" %>
-      <%= f.select :rating, (1..5).to_a.reverse, { prompt: "Choose a rating" },
-            { class: "border rounded px-3 py-2 w-full" } %>
+    <div class="field">
+      <%= f.label :rating %>
+      <%= f.select :rating, (1..5).to_a.reverse, prompt: "Choose a rating" %>
     </div>
 
-    <div class="mb-4">
-      <%= f.label :comment, class: "block font-medium mb-1" %>
-      <%= f.text_area :comment, rows: 5, class: "border rounded px-3 py-2 w-full" %>
+    <div class="field">
+      <%= f.label :comment, "How did it go?" %>
+      <%= f.text_area :comment, rows: 5 %>
+      <span class="hint">At least 10 characters. Honest beats polite.</span>
     </div>
 
-    <div class="mb-4">
-      <%= f.label :credited_name, "How should they be credited? (optional)", class: "block font-medium mb-1" %>
-      <%= f.text_field :credited_name, class: "border rounded px-3 py-2 w-full" %>
+    <div class="field">
+      <%= f.label :credited_name, "Credit them as (optional)" %>
+      <%= f.text_field :credited_name, placeholder: other.display_name %>
     </div>
 
-    <%= f.submit "Submit feedback", class: "px-4 py-2 bg-black text-white rounded" %>
+    <%= f.submit "Submit feedback", class: "btn btn--block" %>
   <% end %>
 </div>

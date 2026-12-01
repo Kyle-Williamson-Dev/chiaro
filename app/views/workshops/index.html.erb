@@ -1,26 +1,35 @@
-<div class="w-full">
-  <div class="flex justify-between items-center mb-4">
-    <h1 class="text-2xl font-bold">Upcoming workshops</h1>
-    <% if policy(Workshop).new? %>
-      <%= link_to "Host a workshop", new_workshop_path, class: "px-4 py-2 bg-black text-white rounded" %>
+<% content_for :title, "Workshops" %>
+
+<header class="page-header">
+  <div>
+    <p class="kicker">Hosted by models</p>
+    <h1 class="page-title">Upcoming <em>workshops</em></h1>
+    <p class="lede">Small groups, capped spots, vetted photographers only. The studio address is shared once you reserve.</p>
+  </div>
+  <% if policy(Workshop).new? %>
+    <%= link_to "Host a workshop", new_workshop_path, class: "btn" %>
+  <% end %>
+</header>
+
+<% if @workshops.any? %>
+  <div class="card-grid">
+    <% @workshops.each do |workshop| %>
+      <%= link_to workshop_path(workshop), class: "card" do %>
+        <p class="meta"><%= workshop.starts_at.strftime("%a, %b %-d · %-l:%M %p") %></p>
+        <p class="card-title" style="margin-top: 6px;">
+          <%= workshop.title %>
+          <% unless workshop.published? %><span class="badge badge--quiet"><%= workshop.status %></span><% end %>
+        </p>
+        <p class="meta" style="margin-top: 6px;">
+          with <%= workshop.host.display_name %> · <%= workshop.shoot_type.humanize %> · <%= workshop.location_area %>
+        </p>
+        <p class="small" style="margin-top: 12px;">
+          <%= number_to_currency(workshop.price) %> ·
+          <%= workshop.full? ? "Full" : pluralize(workshop.spots_left, "spot") + " left" %>
+        </p>
+      <% end %>
     <% end %>
   </div>
-
-  <% if @workshops.empty? %>
-    <p class="text-gray-600">No upcoming workshops yet.</p>
-  <% end %>
-
-  <% @workshops.each do |workshop| %>
-    <%= link_to workshop_path(workshop), class: "block border rounded p-4 mb-3" do %>
-      <p class="font-bold"><%= workshop.title %>
-        <% unless workshop.published? %><span class="text-sm text-gray-500">(<%= workshop.status %>)</span><% end %>
-      </p>
-      <p><%= workshop.host.display_name %> · <%= workshop.shoot_type %> · <%= workshop.location_area %></p>
-      <p class="text-gray-600">
-        <%= workshop.starts_at.strftime("%a, %b %-d at %-l:%M %p") %> ·
-        <%= number_to_currency(workshop.price) %> ·
-        <%= workshop.full? ? "Full" : pluralize(workshop.spots_left, "spot") + " left" %>
-      </p>
-    <% end %>
-  <% end %>
-</div>
+<% else %>
+  <p class="empty">No upcoming workshops yet.</p>
+<% end %>

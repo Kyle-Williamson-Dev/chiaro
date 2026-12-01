@@ -1,6 +1,7 @@
-<%= form_with model: @workshop, local: true do |f| %>
+<%= form_with model: @workshop, local: true, class: "form" do |f| %>
   <% if @workshop.errors.any? %>
-    <div class="text-red-600 mb-4">
+    <div class="errors" role="alert">
+      <strong><%= pluralize(@workshop.errors.count, "thing") %> to fix</strong>
       <ul>
         <% @workshop.errors.full_messages.each do |msg| %>
           <li><%= msg %></li>
@@ -9,51 +10,58 @@
     </div>
   <% end %>
 
-  <div class="mb-4">
-    <%= f.label :title, class: "block font-medium mb-1" %>
-    <%= f.text_field :title, maxlength: 100, class: "border rounded px-3 py-2 w-full" %>
+  <div class="field">
+    <%= f.label :title %>
+    <%= f.text_field :title, maxlength: 100 %>
   </div>
 
-  <div class="mb-4">
-    <%= f.label :shoot_type, class: "block font-medium mb-1" %>
-    <%= f.select :shoot_type, Profile::SHOOT_TYPES, { prompt: "Choose a shoot type" },
-          { class: "border rounded px-3 py-2 w-full" } %>
+  <div class="field-pair">
+    <div class="field">
+      <%= f.label :shoot_type %>
+      <%= f.select :shoot_type, Profile::SHOOT_TYPES.map { |t| [t.humanize, t] }, prompt: "Choose a shoot type" %>
+    </div>
+    <div class="field">
+      <%= f.label :starts_at, "Date and time" %>
+      <%= f.datetime_local_field :starts_at %>
+    </div>
   </div>
 
-  <div class="mb-4">
-    <%= f.label :description, class: "block font-medium mb-1" %>
-    <%= f.text_area :description, rows: 6, maxlength: 2000, class: "border rounded px-3 py-2 w-full" %>
+  <div class="field">
+    <%= f.label :description %>
+    <%= f.text_area :description, rows: 6, maxlength: 2000 %>
   </div>
 
-  <div class="mb-4">
-    <%= f.label :starts_at, "Date and time", class: "block font-medium mb-1" %>
-    <%= f.datetime_local_field :starts_at, class: "border rounded px-3 py-2 w-full" %>
+  <div class="field-pair">
+    <div class="field">
+      <%= f.label :capacity, "Spots" %>
+      <%= f.number_field :capacity, min: 1, max: Workshop::MAX_CAPACITY %>
+      <span class="hint">Up to <%= Workshop::MAX_CAPACITY %>.</span>
+    </div>
+    <div class="field">
+      <%= f.label :price, "Price per photographer ($)" %>
+      <%= f.number_field :price, min: 0, step: 0.01 %>
+    </div>
   </div>
 
-  <div class="mb-4">
-    <%= f.label :capacity, "Spots (max #{Workshop::MAX_CAPACITY})", class: "block font-medium mb-1" %>
-    <%= f.number_field :capacity, min: 1, max: Workshop::MAX_CAPACITY, class: "border rounded px-3 py-2 w-full" %>
+  <div class="field">
+    <%= f.label :location_area, "General area" %>
+    <%= f.text_field :location_area, placeholder: "e.g. RiNo, Denver" %>
+    <span class="hint">Everyone sees this.</span>
   </div>
 
-  <div class="mb-4">
-    <%= f.label :price, "Price per photographer ($)", class: "block font-medium mb-1" %>
-    <%= f.number_field :price, min: 0, step: 0.01, class: "border rounded px-3 py-2 w-full" %>
+  <div class="field">
+    <%= f.label :address, "Studio address" %>
+    <%= f.text_field :address %>
+    <span class="hint">Only shown to you and photographers who reserve a spot.</span>
   </div>
 
-  <div class="mb-4">
-    <%= f.label :location_area, "General area (everyone sees this)", class: "block font-medium mb-1" %>
-    <%= f.text_field :location_area, placeholder: "e.g. RiNo, Denver", class: "border rounded px-3 py-2 w-full" %>
+  <div class="field">
+    <%= f.label :boundaries %>
+    <%= f.text_area :boundaries, rows: 4 %>
   </div>
 
-  <div class="mb-4">
-    <%= f.label :address, "Studio address (only shown after a photographer reserves)", class: "block font-medium mb-1" %>
-    <%= f.text_field :address, class: "border rounded px-3 py-2 w-full" %>
+  <div class="actions">
+    <%= f.submit "Save", class: "btn" %>
+    <%= link_to "Cancel", (@workshop.persisted? ? workshop_path(@workshop) : workshops_path), class: "btn btn--ghost" %>
   </div>
-
-  <div class="mb-4">
-    <%= f.label :boundaries, class: "block font-medium mb-1" %>
-    <%= f.text_area :boundaries, rows: 4, class: "border rounded px-3 py-2 w-full" %>
-  </div>
-
-  <%= f.submit "Save", class: "px-4 py-2 bg-black text-white rounded" %>
 <% end %>
