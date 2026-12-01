@@ -19,6 +19,11 @@
           <div>
             <p class="card-title"><%= member.display_name %></p>
             <p class="meta"><%= member.email %> · applied <%= time_ago_in_words(member.created_at) %> ago</p>
+            <% if member.age_confirmed? %>
+              <p class="meta">18+ confirmed <%= member.age_confirmed_at.to_date.to_fs(:long) %></p>
+            <% else %>
+              <span class="badge badge--alert" style="margin-top: 6px;">18+ not confirmed</span>
+            <% end %>
           </div>
           <span class="badge badge--quiet"><%= member.role.humanize %></span>
         </div>

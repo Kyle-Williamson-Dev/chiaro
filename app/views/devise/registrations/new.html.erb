@@ -99,13 +99,12 @@
     
         <fieldset class="auth-group">
           <legend>Confirm</legend>
-          <%# These two are checked by the browser only; nothing is saved yet. %>
           <label class="auth-check auth-check--top">
-            <input type="checkbox" required>
+            <%= f.check_box :age_confirmation, required: true %>
             I’m 18 or older.
           </label>
           <label class="auth-check auth-check--top">
-            <input type="checkbox" required>
+            <%= f.check_box :feedback_commitment, required: true %>
             I’ll leave feedback and credit the other person after every booking, and I understand I can’t book again until I do.
           </label>
         </fieldset>

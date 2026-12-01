@@ -9,6 +9,11 @@ module Admin
     end
 
     def approve
+      unless @member.age_confirmed?
+        return redirect_to admin_members_path,
+          alert: "#{@member.display_name} hasn't confirmed they're 18 or older, so they can't be approved."
+      end
+
       @member.update!(approval_status: :approved, approved_at: Time.current)
       redirect_to admin_members_path, notice: "#{@member.display_name} approved."
     end

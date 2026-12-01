@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_170955) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_235054) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -139,6 +139,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170955) do
     t.string "portfolio_url"
     t.text "application_note"
     t.datetime "approved_at"
+    t.datetime "age_confirmed_at"
+    t.datetime "feedback_commitment_at"
     t.index ["approval_status"], name: "index_users_on_approval_status"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
