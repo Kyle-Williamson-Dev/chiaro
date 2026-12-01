@@ -1,0 +1,72 @@
+<% content_for :title, "Members" %>
+
+<header class="page-header">
+  <div>
+    <p class="kicker">Find your people</p>
+    <h1 class="page-title"><%= @role == "model" ? "Models" : "Photographers" %></h1>
+    <p class="lede">Every member here has been reviewed. Connect first, then book.</p>
+  </div>
+</header>
+
+<%= form_with url: members_path, method: :get, local: true, class: "filters" do |f| %>
+  <div class="field">
+    <%= f.label :role, "Showing" %>
+    <%= f.select :role, [["Models", "model"], ["Photographers", "photographer"]], selected: @role %>
+  </div>
+  <div class="field">
+    <%= f.label :q, "Name" %>
+    <%= f.search_field :q, value: params[:q], placeholder: "Search by name" %>
+  </div>
+  <div class="field">
+    <%= f.label :city %>
+    <%= f.text_field :city, value: params[:city], placeholder: "Any city" %>
+  </div>
+  <div class="field">
+    <%= f.label :shoot_type %>
+    <%= f.select :shoot_type, Profile::SHOOT_TYPES.map { |t| [t.humanize, t] },
+          include_blank: "Any", selected: params[:shoot_type] %>
+  </div>
+  <div class="actions">
+    <%= f.submit "Search", class: "btn", name: nil %>
+    <%= link_to "Clear", members_path, class: "btn btn--ghost" %>
+  </div>
+<% end %>
+
+<section class="section">
+  <h2 class="section-label"><%= pluralize(@members.size, "member") %></h2>
+
+  <% if @members.any? %>
+    <div class="card-grid">
+      <% @members.each do |member| %>
+        <% profile = member.profile %>
+        <% status = @connection_status[member.id] %>
+        <%= link_to profile_path(profile), class: "card member-card" do %>
+          <% if profile.avatar.attached? %>
+            <%= image_tag profile.avatar.variant(resize_to_fill: [112, 112]), class: "avatar avatar--sm", alt: "" %>
+          <% else %>
+            <div class="avatar avatar--sm avatar--empty" aria-hidden="true"><%= profile.display_name.first.upcase %></div>
+          <% end %>
+
+          <div style="min-width: 0;">
+            <p class="card-title"><%= profile.display_name %></p>
+            <p class="meta"><%= member.role.humanize %><%= " · #{profile.city}" if profile.city.present? %></p>
+            <% if profile.shoot_types.any? %>
+              <div class="tags" style="margin-top: 10px;">
+                <% profile.shoot_types.first(3).each do |t| %>
+                  <span class="tag"><%= t.humanize %></span>
+                <% end %>
+              </div>
+            <% end %>
+            <% if status == "accepted" %>
+              <span class="badge badge--brass" style="margin-top: 12px;">Connected</span>
+            <% elsif status == "pending" %>
+              <span class="badge badge--quiet" style="margin-top: 12px;">Pending</span>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="empty">No one matches those filters yet.</p>
+  <% end %>
+</section>

@@ -458,3 +458,26 @@ html { background: var(--ink); }
 }
 .lightbox--single .lightbox-nav,
 .lightbox--single .lightbox-count { display: none; }
+
+/* ── Member search ──────────────────────────────────────── */
+
+.filters { display: grid; gap: 16px; align-items: end; }
+@media (min-width: 860px) {
+  .filters { grid-template-columns: 1fr 1.4fr 1fr 1fr auto; }
+}
+
+.app-body a.member-card { display: flex; gap: 16px; align-items: flex-start; }
+.avatar--sm { width: 56px; height: 56px; font-size: 22px; }
+
+/* ── Photo manager (edit profile) ───────────────────────── */
+
+.photo-manage { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.photo-manage-item { display: flex; flex-direction: column; gap: 8px; }
+.photo-manage-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--panel);
+}
+.photo-manage-item .actions { gap: 6px; }

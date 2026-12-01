@@ -30,8 +30,10 @@
 
         <% if user_signed_in? %>
           <nav class="app-nav-links" aria-label="Main">
+            <%= nav_link "Members", members_path %>
             <%= nav_link "Bookings", bookings_path %>
             <%= nav_link "Workshops", workshops_path %>
+            <%= nav_link "Connections", connections_path %>
             <%= nav_link "My profile", profile_path(current_user.profile) %>
             <% if current_user.admin_role? %>
               <%= nav_link "Applications", admin_members_path %>

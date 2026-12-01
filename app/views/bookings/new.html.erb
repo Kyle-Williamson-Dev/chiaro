@@ -1,15 +1,11 @@
 <% content_for :title, "Request a booking" %>
-<% other_role = current_user.photographer_role? ? "model" : "photographer" %>
 
 <div class="narrow">
   <header class="page-header">
     <div>
       <p class="kicker">New booking</p>
-      <h1 class="page-title">Request a <em>session.</em></h1>
-      <p class="lede">
-        Choose the <%= other_role %> you'd like to work with. They'll confirm or decline,
-        and nothing is booked until they do.
-      </p>
+      <h1 class="page-title">Request a session with <em><%= @other.display_name %></em></h1>
+      <p class="lede">They'll confirm or decline, and nothing is booked until they do.</p>
     </div>
   </header>
 
@@ -25,16 +21,11 @@
       </div>
     <% end %>
 
-    <div class="field">
-      <%= f.label counterpart_key, other_role.capitalize %>
-      <% if @counterparts.any? %>
-        <%= f.collection_select counterpart_key, @counterparts, :id, :display_name,
-              prompt: "Choose a #{other_role}" %>
-      <% else %>
-        <p class="empty">No approved <%= other_role.pluralize %> yet.</p>
-      <% end %>
-    </div>
+    <%= f.hidden_field counterpart_key, value: @other.id %>
 
-    <%= f.submit "Request booking", class: "btn btn--block", disabled: @counterparts.empty? %>
+    <div class="actions">
+      <%= f.submit "Send request", class: "btn" %>
+      <%= link_to "Cancel", profile_path(@other.profile), class: "btn btn--ghost" %>
+    </div>
   <% end %>
 </div>

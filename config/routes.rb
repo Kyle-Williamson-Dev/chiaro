@@ -27,6 +27,17 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :connections, only: [:index, :create, :destroy] do
+    member do
+      post :accept
+      post :decline
+    end
+  end
+  
+  resources :members, only: [:index]
+
+  resources :portfolio_photos, only: [:show, :update, :destroy]
+
   namespace :admin do
     resources :members, only: [:index] do
       member do

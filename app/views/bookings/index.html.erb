@@ -7,7 +7,7 @@
     <p class="kicker">Your sessions</p>
     <h1 class="page-title">Bookings</h1>
   </div>
-  <%= link_to "Request a booking", new_booking_path, class: "btn" %>
+  <%= link_to "Find members", members_path, class: "btn btn--ghost" %>
 </header>
 
 <% if @bookings.any? %>
@@ -30,5 +30,5 @@
     <% end %>
   </div>
 <% else %>
-  <p class="empty">No bookings yet. Request one to get started.</p>
+  <p class="empty">No bookings yet. Book from a connected member's profile.</p>
 <% end %>

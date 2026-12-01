@@ -1,25 +1,56 @@
-<h2>Change your password</h2>
+<% auth_image = "Meli-1.jpg" %>
+<% content_for :title, "Choose a new password" %>
 
-<%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f| %>
-  <%= render "devise/shared/error_messages", resource: resource %>
-  <%= f.hidden_field :reset_password_token %>
+<div class="auth">
+  <div class="auth-panel">
+    <%= link_to "Chiaro", root_path, class: "auth-logo" %>
 
-  <div class="field">
-    <p><%= f.label :password, "New password" %></p>
-    <% if @minimum_password_length %>
-      <p><em>(<%= @minimum_password_length %> characters minimum)</em></p>
-    <% end %>
-    <p><%= f.password_field :password, autofocus: true, autocomplete: "new-password" %></p>
+    <main class="auth-main">
+      <header class="auth-header">
+        <span class="auth-kicker">Account</span>
+        <h1 class="auth-title">Choose a new <em>password.</em></h1>
+      </header>
+
+      <% if resource.errors.any? %>
+        <div class="auth-errors" role="alert">
+          <strong><%= pluralize(resource.errors.count, "thing") %> to fix</strong>
+          <ul>
+            <% resource.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <%= form_for(resource, as: resource_name, url: password_path(resource_name),
+            html: { method: :put, class: "auth-form" }) do |f| %>
+        <%= f.hidden_field :reset_password_token %>
+
+        <label class="auth-field">
+          New password
+          <%= f.password_field :password, autofocus: true, autocomplete: "new-password", class: "auth-input" %>
+          <% if @minimum_password_length %>
+            <span class="auth-hint"><%= @minimum_password_length %> characters minimum</span>
+          <% end %>
+        </label>
+
+        <label class="auth-field">
+          Confirm new password
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "auth-input" %>
+        </label>
+
+        <%= f.submit "Save new password", class: "auth-submit" %>
+      <% end %>
+    </main>
+
+    <footer class="auth-footer">
+      <span>Members only · 18+</span>
+      <span>Vetted on both sides</span>
+    </footer>
   </div>
 
-  <div class="field">
-    <p><%= f.label :password_confirmation, "Confirm new password" %></p>
-    <p><%= f.password_field :password_confirmation, autocomplete: "new-password" %></p>
-  </div>
-
-  <div class="actions">
-    <%= f.submit "Change my password" %>
-  </div>
-<% end %>
-
-<%= render "devise/shared/links" %>
+  <figure class="auth-photo auth-photo--fit">
+    <%= image_tag auth_image, alt: "", "aria-hidden": true, class: "auth-photo-fill" %>
+    <%= image_tag auth_image, alt: "", "aria-hidden": true, class: "auth-photo-main" %>
+  </figure>
+</div>

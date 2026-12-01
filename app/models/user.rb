@@ -17,6 +17,8 @@ class User < ApplicationRecord
   has_many :bookings_as_photographer, class_name: "Booking", foreign_key: :photographer_id
   has_many :hosted_workshops, class_name: "Workshop", foreign_key: :host_id, dependent: :destroy
   has_many :workshop_spots, foreign_key: :photographer_id, dependent: :destroy
+  has_many :sent_connections, class_name: "Connection", foreign_key: :requester_id, dependent: :destroy
+  has_many :received_connections, class_name: "Connection", foreign_key: :recipient_id, dependent: :destroy
 
   def active_for_authentication?
     super && (application_approved? || admin_role?)
@@ -62,6 +64,19 @@ class User < ApplicationRecord
 
   def display_name
     profile&.display_name || email.split("@").first
+  end
+
+  def connection_with(other)
+    Connection.between(self, other).first
+  end
+
+  def connected_with?(other)
+    Connection.accepted.between(self, other).exists?
+  end
+
+  def connected_users
+    ids = Connection.accepted.involving(self).pluck(:requester_id, :recipient_id).flatten.uniq - [id]
+    User.where(id: ids)
   end
   
   private

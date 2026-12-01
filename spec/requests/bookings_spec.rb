@@ -36,6 +36,7 @@ RSpec.describe "Bookings", type: :request do
 
   describe "POST /bookings" do
     it "allows a booking request when there's no pending feedback" do
+      Connection.create!(requester: photographer, recipient: model, status: :accepted)
       sign_in model
 
       post bookings_path, params: { booking: { photographer_id: photographer.id } }
@@ -51,13 +52,14 @@ RSpec.describe "Bookings", type: :request do
 
       sign_in model
 
-      post bookings_path, params: { bookngs: { photogrpaher_id: photographer.id } }
+      post bookings_path, params: { booking: { photographer_id: photographer.id } }
 
       expect(response).to redirect_to(new_booking_feedback_path(old_booking))
       expect(flash[:alert]).to include("Leave feedback")
     end
 
     it "lets a photographer request a model" do
+      Connection.create!(requester: photographer, recipient: model, status: :accepted)
       sign_in photographer
 
       post bookings_path, params: { booking: { model_id: model.id } }
@@ -78,8 +80,16 @@ RSpec.describe "Bookings", type: :request do
         post bookings_path, params: { booking: { model_id: pending_model.id } }
       }.not_to change(Booking, :count)
     end
+
+    it "won't book someone you aren't connected with" do
+      sign_in photographer
+      expect {
+        post bookings_path, params: { booking: { model_id: model.id } }
+      }.not_to change(Booking, :count)
+    end
   end
-    describe "pending feedback gate" do
+
+  describe "pending feedback gate" do
     it "sends the user to the feedback form for the booking they owe" do
       model = User.create!(email: "gate-m@example.com", password: "password123", approval_status: :approved, role: :model)
       photographer = User.create!(email: "gate-p@example.com", password: "password123", approval_status: :approved, role: :photographer)

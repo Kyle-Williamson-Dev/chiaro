@@ -1,0 +1,25 @@
+<% other = @profile.user %>
+<% connection = current_user.connection_with(other) %>
+<% opposite_roles = [current_user.role, other.role].sort == %w[model photographer] %>
+
+<% if opposite_roles %>
+  <div class="actions">
+    <% if connection.nil? %>
+      <%= button_to "Connect", connections_path(user_id: other.id), class: "btn" %>
+
+    <% elsif connection.pending? && connection.requester == current_user %>
+      <span class="badge badge--quiet">Request sent</span>
+      <%= button_to "Withdraw", connection_path(connection), method: :delete, class: "btn btn--ghost btn--small" %>
+
+    <% elsif connection.pending? %>
+      <%= button_to "Accept", accept_connection_path(connection), class: "btn" %>
+      <%= button_to "Decline", decline_connection_path(connection), class: "btn btn--ghost" %>
+
+    <% elsif connection.accepted? %>
+      <%= link_to "Request booking", new_booking_path(with: other.id), class: "btn" %>
+      <span class="badge badge--brass">Connected</span>
+      <%= button_to "Remove", connection_path(connection), method: :delete, class: "btn btn--ghost btn--small",
+            form: { data: { turbo_confirm: "Remove your connection with #{other.display_name}?" } } %>
+    <% end %>
+  </div>
+<% end %>

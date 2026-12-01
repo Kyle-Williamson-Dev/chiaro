@@ -1,16 +1,42 @@
-<h1>Pending applications</h1>
+<% content_for :title, "Applications" %>
+
+<header class="page-header">
+  <div>
+    <p class="kicker">Admin</p>
+    <h1 class="page-title">Pending <em>applications</em></h1>
+    <p class="lede">Read each one and check the portfolio before you approve.</p>
+  </div>
+  <span class="badge badge--brass"><%= @pending.size %> waiting</span>
+</header>
 
 <% if @pending.empty? %>
-  <p>No one is waiting.</p>
-<% end %>
+  <p class="empty">No one is waiting.</p>
+<% else %>
+  <div class="stack">
+    <% @pending.each do |member| %>
+      <article class="card">
+        <div class="actions" style="justify-content: space-between;">
+          <div>
+            <p class="card-title"><%= member.display_name %></p>
+            <p class="meta"><%= member.email %> · applied <%= time_ago_in_words(member.created_at) %> ago</p>
+          </div>
+          <span class="badge badge--quiet"><%= member.role.humanize %></span>
+        </div>
 
-<% @pending.each do |member| %>
-  <div class="application">
-    <p><strong><%= member.display_name %></strong> · <%= member.role.humanize %> · applied <%= time_ago_in_words(member.created_at) %> ago</p>
-    <p><%= link_to member.portfolio_url, member.portfolio_url, target: "_blank", rel: "noopener" %></p>
-    <%= simple_format(member.application_note) %>
-    <%= button_to "Approve", approve_admin_member_path(member) %>
-    <%= button_to "Decline", decline_admin_member_path(member),
-          form: { data: { turbo_confirm: "Decline this application?" } } %>
+        <% if member.portfolio_url.present? %>
+          <p class="small" style="margin-top: 14px;">
+            <%= link_to member.portfolio_url, member.portfolio_url, target: "_blank", rel: "noopener noreferrer" %>
+          </p>
+        <% end %>
+
+        <div class="quote" style="margin-top: 14px;"><%= simple_format(member.application_note) %></div>
+
+        <div class="actions" style="margin-top: 18px;">
+          <%= button_to "Approve", approve_admin_member_path(member), class: "btn btn--small" %>
+          <%= button_to "Decline", decline_admin_member_path(member), class: "btn btn--danger btn--small",
+                form: { data: { turbo_confirm: "Decline #{member.display_name}'s application?" } } %>
+        </div>
+      </article>
+    <% end %>
   </div>
 <% end %>

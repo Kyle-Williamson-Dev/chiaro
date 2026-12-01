@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_004637) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_062521) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -59,6 +59,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_004637) do
     t.index ["requester_id"], name: "index_bookings_on_requester_id"
   end
 
+  create_table "connections", force: :cascade do |t|
+    t.bigint "requester_id", null: false
+    t.bigint "recipient_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "responded_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "LEAST(requester_id, recipient_id), GREATEST(requester_id, recipient_id)", name: "index_connections_on_pair", unique: true
+    t.index ["recipient_id"], name: "index_connections_on_recipient_id"
+    t.index ["requester_id"], name: "index_connections_on_requester_id"
+  end
+
   create_table "feedbacks", force: :cascade do |t|
     t.bigint "booking_id", null: false
     t.bigint "author_id", null: false
@@ -70,6 +82,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_004637) do
     t.index ["author_id"], name: "index_feedbacks_on_author_id"
     t.index ["booking_id", "author_id"], name: "index_feedbacks_on_booking_id_and_author_id", unique: true
     t.index ["booking_id"], name: "index_feedbacks_on_booking_id"
+  end
+
+  create_table "portfolio_images", force: :cascade do |t|
+    t.bigint "profile_id", null: false
+    t.boolean "preview", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["profile_id", "position"], name: "index_portfolio_images_on_profile_id_and_position"
+    t.index ["profile_id"], name: "index_portfolio_images_on_profile_id"
   end
 
   create_table "profiles", force: :cascade do |t|
@@ -166,8 +188,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_004637) do
   add_foreign_key "bookings", "users", column: "model_id"
   add_foreign_key "bookings", "users", column: "photographer_id"
   add_foreign_key "bookings", "users", column: "requester_id"
+  add_foreign_key "connections", "users", column: "recipient_id"
+  add_foreign_key "connections", "users", column: "requester_id"
   add_foreign_key "feedbacks", "bookings"
   add_foreign_key "feedbacks", "users", column: "author_id"
+  add_foreign_key "portfolio_images", "profiles"
   add_foreign_key "profiles", "users"
   add_foreign_key "safety_reports", "bookings"
   add_foreign_key "safety_reports", "users", column: "reporter_id"

@@ -17,16 +17,25 @@ class ProfilesController < ApplicationController
       else
         Workshop.none
       end
+
+    @photos = @profile.visible_photos_for(current_user).to_a
+    @hidden_photo_count = @profile.photos.count - @photos.size
   end
 
   def edit; end
 
   def update
-    new_images = Array(params.dig(:profile, :portfolio_images)).compact_blank
+    new_photos = Array(params.dig(:profile, :new_photos)).compact_blank
 
     if @profile.update(profile_params)
-      @profile.portfolio_images.attach(new_images) if new_images.any?
-      redirect_to profile_path(@profile), notice: "Profile updated."
+      position = @profile.photos.maximum(:position).to_i
+      skipped = new_photos.each.with_index(1).count do |file, i|
+        !@profile.photos.create(image: file, position: position + i).persisted?
+      end
+
+      notice = "Profile updated."
+      notice += " #{skipped} file(s) weren't photos and were skipped." if skipped.positive?
+      redirect_to profile_path(@profile), notice: notice
     else
       render :edit, status: :unprocessable_entity
     end
@@ -40,7 +49,7 @@ class ProfilesController < ApplicationController
   end
 
   def profile_params
-        params.require(:profile).permit(:display_name, :bio, :city, :instagram,
+    params.require(:profile).permit(:display_name, :bio, :city, :instagram,
                                     :boundaries, :avatar, shoot_types: [])
   end
 end

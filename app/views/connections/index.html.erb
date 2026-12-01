@@ -1,0 +1,58 @@
+<% content_for :title, "Connections" %>
+
+<header class="page-header">
+  <div>
+    <p class="kicker">Your network</p>
+    <h1 class="page-title">Connections</h1>
+  </div>
+</header>
+
+<% if @incoming.any? %>
+  <section>
+    <h2 class="section-label">Requests for you (<%= @incoming.size %>)</h2>
+    <div class="card-list">
+      <% @incoming.each do |c| %>
+        <div class="card actions" style="justify-content: space-between;">
+          <div>
+            <%= link_to c.requester.display_name, profile_path(c.requester.profile), class: "card-title" %>
+            <p class="meta"><%= c.requester.role.humanize %><%= " · #{c.requester.profile.city}" if c.requester.profile.city.present? %></p>
+          </div>
+          <div class="actions">
+            <%= button_to "Accept", accept_connection_path(c), class: "btn btn--small" %>
+            <%= button_to "Decline", decline_connection_path(c), class: "btn btn--ghost btn--small" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<section class="<%= 'section' if @incoming.any? %>">
+  <h2 class="section-label">Connected (<%= @connected.size %>)</h2>
+  <% if @connected.any? %>
+    <ul class="list-plain">
+      <% @connected.each do |member| %>
+        <li class="list-row">
+          <%= link_to member.display_name, profile_path(member.profile) %>
+          <span class="meta"><%= member.role.humanize %><%= " · #{member.profile.city}" if member.profile.city.present? %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="empty">No connections yet. Visit a profile and tap Connect.</p>
+  <% end %>
+</section>
+
+<% if @outgoing.any? %>
+  <section class="section">
+    <h2 class="section-label">Waiting on them (<%= @outgoing.size %>)</h2>
+    <ul class="list-plain">
+      <% @outgoing.each do |c| %>
+        <li class="list-row">
+          <%= link_to c.recipient.display_name, profile_path(c.recipient.profile) %>
+          <%= button_to "Withdraw", connection_path(c), method: :delete, class: "btn btn--ghost btn--small" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
