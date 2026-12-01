@@ -24,25 +24,34 @@
   </head>
 
   <body class="app-body">
-    <header class="app-nav">
+    <header class="app-nav" data-controller="nav"
+            data-action="keydown@window->nav#closeOnEscape turbo:before-cache@document->nav#close">
       <div class="app-nav-inner">
         <%= link_to "Chiaro", (user_signed_in? ? bookings_path : root_path), class: "app-logo" %>
 
         <% if user_signed_in? %>
-          <nav class="app-nav-links" aria-label="Main">
-            <%= nav_link "Members", members_path %>
-            <%= nav_link "Bookings", bookings_path %>
-            <%= nav_link "Workshops", workshops_path %>
-            <%= nav_link "Connections", connections_path %>
-            <%= nav_link "My profile", profile_path(current_user.profile) %>
-            <% if current_user.admin_role? %>
-              <%= nav_link "Applications", admin_members_path %>
-            <% end %>
-          </nav>
-          <div class="app-nav-user">
-            <span class="app-nav-name"><%= current_user.display_name %></span>
-            <span class="badge badge--quiet"><%= current_user.role.humanize %></span>
-            <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "btn btn--ghost btn--small" %>
+          <button type="button" class="app-nav-toggle" data-nav-target="button" data-action="nav#toggle"
+                  aria-expanded="false" aria-controls="app-nav-menu">
+            <span class="app-nav-toggle-bars" aria-hidden="true"></span>
+            Menu
+          </button>
+
+          <div class="app-nav-menu" id="app-nav-menu">
+            <nav class="app-nav-links" aria-label="Main">
+              <%= nav_link "Members", members_path %>
+              <%= nav_link "Bookings", bookings_path %>
+              <%= nav_link "Workshops", workshops_path %>
+              <%= nav_link "Connections", connections_path %>
+              <%= nav_link "My profile", profile_path(current_user.profile) %>
+              <% if current_user.admin_role? %>
+                <%= nav_link "Applications", admin_members_path %>
+              <% end %>
+            </nav>
+            <div class="app-nav-user">
+              <span class="app-nav-name"><%= current_user.display_name %></span>
+              <span class="badge badge--quiet"><%= current_user.role.humanize %></span>
+              <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "btn btn--ghost btn--small" %>
+            </div>
           </div>
         <% else %>
           <div class="actions">
