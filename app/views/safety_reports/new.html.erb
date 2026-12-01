@@ -1,0 +1,46 @@
+<% other = @report.other_party %>
+<% content_for :title, "Report a concern" %>
+
+<div class="narrow">
+  <header class="page-header">
+    <div>
+      <p class="kicker">Safety</p>
+      <h1 class="page-title">Report a <em>concern</em></h1>
+      <p class="lede">
+        About your <%= @booking ? "booking" : "workshop" %> with <%= other.display_name %>.
+        Only Chiaro admins read reports. <%= other.display_name %> won't see what you write.
+      </p>
+    </div>
+  </header>
+
+  <p class="flash flash--alert" style="margin-bottom: 24px;">If you're in danger right now, call 911.</p>
+
+  <%= form_with model: @report,
+        url: (@booking ? booking_safety_reports_path(@booking) : workshop_spot_safety_reports_path(@spot)),
+        local: true, class: "form" do |f| %>
+    <% if @report.errors.any? %>
+      <div class="errors" role="alert">
+        <strong><%= pluralize(@report.errors.count, "thing") %> to fix</strong>
+        <ul>
+          <% @report.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="field">
+      <%= f.label :body, "What happened?" %>
+      <%= f.text_area :body, rows: 8 %>
+      <span class="hint">
+        Include what you're comfortable sharing: when, where, and what was said or done.
+        Filing a report also clears any feedback you owe for this session.
+      </span>
+    </div>
+
+    <div class="actions">
+      <%= f.submit "Send report", class: "btn" %>
+      <%= link_to "Cancel", (@booking ? booking_path(@booking) : workshop_path(@spot.workshop)), class: "btn btn--ghost" %>
+    </div>
+  <% end %>
+</div>

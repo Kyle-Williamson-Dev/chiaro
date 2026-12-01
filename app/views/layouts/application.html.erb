@@ -45,6 +45,8 @@
               <%= nav_link "My profile", profile_path(current_user.profile) %>
               <% if current_user.admin_role? %>
                 <%= nav_link "Applications", admin_members_path %>
+                <% pending_reports = SafetyReport.pending_review.count %>
+                <%= nav_link (pending_reports.positive? ? "Reports (#{pending_reports})" : "Reports"), admin_safety_reports_path %>
               <% end %>
             </nav>
             <div class="app-nav-user">

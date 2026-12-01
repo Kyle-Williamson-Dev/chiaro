@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_062521) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_170955) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -108,15 +108,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_062521) do
   end
 
   create_table "safety_reports", force: :cascade do |t|
-    t.bigint "booking_id", null: false
+    t.bigint "booking_id"
     t.bigint "reporter_id", null: false
     t.text "body", null: false
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "workshop_spot_id"
+    t.datetime "reviewed_at"
+    t.text "admin_note"
     t.index ["booking_id", "reporter_id"], name: "index_safety_reports_on_booking_id_and_reporter_id", unique: true
     t.index ["booking_id"], name: "index_safety_reports_on_booking_id"
     t.index ["reporter_id"], name: "index_safety_reports_on_reporter_id"
+    t.index ["workshop_spot_id", "reporter_id"], name: "index_safety_reports_on_workshop_spot_id_and_reporter_id", unique: true
+    t.index ["workshop_spot_id"], name: "index_safety_reports_on_workshop_spot_id"
+    t.check_constraint "num_nonnulls(booking_id, workshop_spot_id) = 1", name: "safety_report_has_one_subject"
   end
 
   create_table "users", force: :cascade do |t|
@@ -196,6 +202,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_062521) do
   add_foreign_key "profiles", "users"
   add_foreign_key "safety_reports", "bookings"
   add_foreign_key "safety_reports", "users", column: "reporter_id"
+  add_foreign_key "safety_reports", "workshop_spots"
   add_foreign_key "workshop_feedbacks", "users", column: "author_id"
   add_foreign_key "workshop_feedbacks", "workshop_spots"
   add_foreign_key "workshop_spots", "users", column: "photographer_id"

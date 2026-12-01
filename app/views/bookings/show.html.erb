@@ -47,6 +47,12 @@
     <% end %>
   </div>
 
+    <% if policy(SafetyReport.new(booking: @booking, reporter: current_user)).create? %>
+      <p class="small" style="margin-top: 20px;">
+        <%= link_to "Report a safety concern", new_booking_safety_report_path(@booking) %>
+      </p>
+    <% end %>
+
   <% if @booking.may_cancel? && policy(@booking).cancel? %>
     <section class="section">
       <h2 class="section-label">Cancel</h2>

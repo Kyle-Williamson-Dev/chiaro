@@ -2,6 +2,7 @@ class WorkshopSpot < ApplicationRecord
   belongs_to :workshop
   belongs_to :photographer, class_name: "User"
   has_many :feedbacks, class_name: "WorkshopFeedback", dependent: :destroy
+  has_many :safety_reports, dependent: :destroy
 
   enum :status, { reserved: 0, cancelled: 1, no_show: 2, credited: 3 }
 

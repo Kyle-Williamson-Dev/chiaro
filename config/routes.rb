@@ -14,12 +14,14 @@ Rails.application.routes.draw do
 
   resources :workshop_spots, only: [] do
     resources :workshop_feedbacks, only: [:new, :create]
+    resources :safety_reports, only: [:new, :create]
   end
 
   resource  :profile,  only: [:edit, :update], as: :my_profile
   resources :profiles, only: [:show]           # /profiles/:id, which is anyone's
   resources :bookings, only: [:index, :show, :new, :create] do
     resources :feedbacks, only: [:new, :create]
+    resources :safety_reports, only: [:new, :create]
     member do
       post :confirm
       post :complete
@@ -43,6 +45,11 @@ Rails.application.routes.draw do
       member do
         post :approve
         post :decline
+      end
+    end
+    resources :safety_reports, only: [:index, :show] do
+      member do
+        post :review
       end
     end
   end

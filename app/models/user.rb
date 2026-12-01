@@ -32,15 +32,16 @@ class User < ApplicationRecord
     Booking.feedback_pending
            .where("model_id = :id OR photographer_id = :id", id: id)
            .where.not(id: Feedback.where(author_id: id).select(:booking_id))
-           .where.not(id: SafetyReport.where(reporter_id: id).select(:booking_id))
+           .where.not(id: SafetyReport.where(reporter_id: id).where.not(booking_id: nil).select(:booking_id))
   end
 
-  # Spots from completed workshops where this user (host or photographer) hasn't posted yet.
+  # Spots from completed workshops where this user (host or photographer) hasn't posted or reported yet.
   def workshop_spots_awaiting_feedback
     WorkshopSpot.joins(:workshop)
                 .where(status: :reserved, workshops: { status: Workshop.statuses[:completed] })
                 .where("workshop_spots.photographer_id = :id OR workshops.host_id = :id", id: id)
                 .where.not(id: WorkshopFeedback.where(author_id: id).select(:workshop_spot_id))
+                .where.not(id: SafetyReport.where(reporter_id: id).where.not(workshop_spot_id: nil).select(:workshop_spot_id))
   end
 
   def has_pending_feedback?

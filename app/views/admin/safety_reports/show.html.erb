@@ -1,0 +1,52 @@
+<% content_for :title, "Safety report" %>
+
+<div class="narrow">
+  <header class="page-header">
+    <div>
+      <p class="kicker">Safety report</p>
+      <h1 class="page-title"><%= @report.reporter.display_name %> about <em><%= @report.other_party.display_name %></em></h1>
+    </div>
+    <span class="badge <%= @report.pending_review? ? 'badge--alert' : 'badge--quiet' %>"><%= @report.status.humanize %></span>
+  </header>
+
+  <dl class="details card">
+    <dt>Filed by</dt>
+    <dd><%= link_to @report.reporter.display_name, profile_path(@report.reporter.profile) %> · <%= @report.reporter.email %></dd>
+    <dt>About</dt>
+    <dd><%= link_to @report.other_party.display_name, profile_path(@report.other_party.profile) %> · <%= @report.other_party.email %></dd>
+    <dt>Session</dt>
+    <dd>
+      <% if @report.booking %>
+        <%= link_to "Booking ##{@report.booking.id}", booking_path(@report.booking) %>
+      <% else %>
+        <%= link_to @report.workshop_spot.workshop.title, workshop_path(@report.workshop_spot.workshop) %>
+      <% end %>
+    </dd>
+    <dt>Filed</dt>
+    <dd><%= @report.created_at.to_fs(:long) %></dd>
+  </dl>
+
+  <section class="section">
+    <h2 class="section-label">What happened</h2>
+    <div class="quote"><%= simple_format @report.body %></div>
+  </section>
+
+  <% if @report.reviewed? %>
+    <section class="section">
+      <h2 class="section-label">Reviewed <%= @report.reviewed_at.to_date.to_fs(:long) %></h2>
+      <p class="prose"><%= @report.admin_note.presence || "No note." %></p>
+    </section>
+  <% else %>
+    <section class="section">
+      <h2 class="section-label">Review</h2>
+      <%= form_with url: review_admin_safety_report_path(@report), method: :post, local: true, class: "form" do |f| %>
+        <div class="field">
+          <%= f.label :admin_note, "Private note (optional)" %>
+          <%= f.text_area :admin_note, rows: 4 %>
+          <span class="hint">What you did about it. Only admins see this.</span>
+        </div>
+        <%= f.submit "Mark reviewed", class: "btn" %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

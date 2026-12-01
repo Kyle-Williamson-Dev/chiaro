@@ -1,0 +1,40 @@
+<% content_for :title, "Safety reports" %>
+
+<header class="page-header">
+  <div>
+    <p class="kicker">Admin</p>
+    <h1 class="page-title">Safety <em>reports</em></h1>
+    <p class="lede">Only admins can see these. Read each one and follow up before marking it reviewed.</p>
+  </div>
+  <span class="badge <%= @pending.any? ? 'badge--alert' : 'badge--quiet' %>"><%= @pending.size %> pending</span>
+</header>
+
+<section>
+  <h2 class="section-label">Pending</h2>
+  <% if @pending.any? %>
+    <div class="card-list">
+      <% @pending.each do |report| %>
+        <%= link_to admin_safety_report_path(report), class: "card" do %>
+          <p class="card-title"><%= report.reporter.display_name %> about <%= report.other_party.display_name %></p>
+          <p class="meta"><%= report.subject_label %> · filed <%= time_ago_in_words(report.created_at) %> ago</p>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="empty">No reports waiting.</p>
+  <% end %>
+</section>
+
+<% if @reviewed.any? %>
+  <section class="section">
+    <h2 class="section-label">Recently reviewed</h2>
+    <ul class="list-plain">
+      <% @reviewed.each do |report| %>
+        <li class="list-row">
+          <%= link_to "#{report.reporter.display_name} about #{report.other_party.display_name}", admin_safety_report_path(report) %>
+          <span class="meta">Reviewed <%= report.reviewed_at.to_date.to_fs(:long) %></span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

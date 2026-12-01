@@ -1,96 +1,115 @@
-<div class="w-full max-w-2xl">
-  <h1 class="text-2xl font-bold mb-1"><%= @workshop.title %></h1>
-  <p class="mb-4">
-    Hosted by <%= link_to @workshop.host.display_name, profile_path(@workshop.host.profile), class: "underline" %>
+<% content_for :title, @workshop.title %>
+
+<div class="narrow">
+  <header class="page-header">
+    <div>
+      <p class="kicker"><%= @workshop.shoot_type.humanize %> workshop</p>
+      <h1 class="page-title"><%= @workshop.title %></h1>
+      <p class="meta" style="margin-top: 10px;">
+        Hosted by <%= link_to @workshop.host.display_name, profile_path(@workshop.host.profile) %>
+      </p>
+    </div>
     <% unless @workshop.published? %>
-      · <strong><%= @workshop.status.capitalize %></strong>
+      <span class="badge <%= @workshop.cancelled? ? 'badge--alert' : 'badge--quiet' %>"><%= @workshop.status %></span>
     <% end %>
-  </p>
+  </header>
 
-  <ul class="mb-4">
-    <li><strong>When:</strong> <%= @workshop.starts_at.strftime("%A, %B %-d at %-l:%M %p") %></li>
-    <li><strong>Shoot type:</strong> <%= @workshop.shoot_type %></li>
-    <li><strong>Price:</strong> <%= number_to_currency(@workshop.price) %></li>
-    <li><strong>Spots:</strong> <%= @workshop.full? ? "Full" : "#{@workshop.spots_left} of #{@workshop.capacity} left" %></li>
-    <li><strong>Area:</strong> <%= @workshop.location_area %></li>
+  <dl class="details card">
+    <dt>When</dt>
+    <dd><%= @workshop.starts_at.strftime("%A, %B %-d at %-l:%M %p") %></dd>
+    <dt>Price</dt>
+    <dd><%= number_to_currency(@workshop.price) %></dd>
+    <dt>Spots</dt>
+    <dd><%= @workshop.full? ? "Full" : "#{@workshop.spots_left} of #{@workshop.capacity} left" %></dd>
+    <dt>Area</dt>
+    <dd><%= @workshop.location_area %></dd>
+    <dt>Address</dt>
     <% if @workshop.address_visible_to?(current_user) %>
-      <li><strong>Address:</strong> <%= @workshop.address %></li>
+      <dd><%= @workshop.address %></dd>
     <% else %>
-      <li class="text-gray-600">The address is shared once you reserve a spot.</li>
+      <dd class="muted">Shared once you reserve a spot.</dd>
     <% end %>
-  </ul>
+  </dl>
 
-  <h2 class="font-bold">About</h2>
-  <%= simple_format(@workshop.description, class: "mb-4") %>
-
-  <% if @workshop.boundaries.present? %>
-    <h2 class="font-bold">Boundaries</h2>
-    <%= simple_format(@workshop.boundaries, class: "mb-4") %>
-  <% end %>
-
-  <div class="flex gap-2 mb-6">
-    <% if policy(@workshop).edit? %>
-      <%= link_to "Edit", edit_workshop_path(@workshop), class: "px-4 py-2 border rounded" %>
+  <div class="actions section">
+    <% if policy(@workshop).reserve? %>
+      <%= button_to "Reserve a spot", reserve_workshop_path(@workshop), class: "btn" %>
     <% end %>
     <% if policy(@workshop).publish? %>
-      <%= button_to "Publish", publish_workshop_path(@workshop), class: "px-4 py-2 bg-black text-white rounded" %>
-    <% end %>
-    <% if policy(@workshop).cancel? %>
-      <%= button_to "Cancel workshop", cancel_workshop_path(@workshop), class: "px-4 py-2 border rounded",
-            form: { data: { turbo_confirm: "Cancel this workshop? Everyone's spots will be released." } } %>
-    <% end %>
-    <% if policy(@workshop).reserve? %>
-      <%= button_to "Reserve a spot", reserve_workshop_path(@workshop), class: "px-4 py-2 bg-black text-white rounded" %>
-    <% end %>
-    <% if policy(@workshop).leave? %>
-      <%= button_to "Give up my spot", leave_workshop_path(@workshop), class: "px-4 py-2 border rounded",
-            form: { data: { turbo_confirm: "Give up your spot?" } } %>
+      <%= button_to "Publish", publish_workshop_path(@workshop), class: "btn" %>
     <% end %>
     <% if policy(@workshop).complete? %>
-      <%= button_to "Mark as completed", complete_workshop_path(@workshop), class: "px-4 py-2 bg-black text-white rounded",
-            form: { data: { turbo_confirm: "Mark this workshop as completed? This will allow attendees to leave feedback." } } %> 
+      <%= button_to "Mark complete", complete_workshop_path(@workshop), class: "btn",
+            form: { data: { turbo_confirm: "Mark this workshop complete? Feedback opens for everyone who attended." } } %>
+    <% end %>
+    <% if policy(@workshop).edit? %>
+      <%= link_to "Edit", edit_workshop_path(@workshop), class: "btn btn--ghost" %>
+    <% end %>
+    <% if policy(@workshop).leave? %>
+      <%= button_to "Give up my spot", leave_workshop_path(@workshop), class: "btn btn--ghost",
+            form: { data: { turbo_confirm: "Give up your spot?" } } %>
+    <% end %>
+    <% if policy(@workshop).cancel? %>
+      <%= button_to "Cancel workshop", cancel_workshop_path(@workshop), class: "btn btn--danger",
+            form: { data: { turbo_confirm: "Cancel this workshop? Everyone's spots will be released." } } %>
     <% end %>
   </div>
 
   <% if current_user.photographer_role? && current_user.has_pending_feedback? && !@workshop.attending?(current_user) %>
-    <p class="text-gray-600 mb-4">Leave your outstanding feedback to reserve workshop spots.</p>
+    <p class="hint" style="margin-top: 12px;">Leave your outstanding feedback to reserve workshop spots.</p>
+  <% end %>
+
+  <section class="section">
+    <h2 class="section-label">About</h2>
+    <div class="prose"><%= simple_format(@workshop.description) %></div>
+  </section>
+
+  <% if @workshop.boundaries.present? %>
+    <section class="section">
+      <h2 class="section-label">Boundaries</h2>
+      <div class="quote"><%= simple_format(@workshop.boundaries) %></div>
+    </section>
   <% end %>
 
   <% if @spots.any? %>
-    <h2 class="font-bold mb-2"><%= @workshop.host == current_user ? "Attendees" : "Your spot" %></h2>
-    <ul class="space-y-4 mb-6">
-      <% @spots.each do |spot| %>
-        <% other = spot.party?(current_user) ? spot.other_party_for(current_user) : spot.photographer %>
-        <li class="border rounded p-3">
-          <p>
-            <%= link_to other.display_name, profile_path(other.profile), class: "underline" %>
-            <span class="text-sm text-gray-500">· <%= spot.status.humanize %></span>
-          </p>
+    <section class="section">
+      <h2 class="section-label"><%= @workshop.host == current_user ? "Attendees" : "Your spot" %></h2>
+      <div class="stack">
+        <% @spots.each do |spot| %>
+          <% other = spot.party?(current_user) ? spot.other_party_for(current_user) : spot.photographer %>
+          <div class="card">
+            <div class="actions" style="justify-content: space-between;">
+              <%= link_to other.display_name, profile_path(other.profile) %>
+              <span class="badge <%= spot.credited? ? 'badge--brass' : 'badge--quiet' %>"><%= spot.status.humanize %></span>
+            </div>
 
-          <div class="flex gap-2 mt-2">
-            <% if policy(WorkshopFeedback.new(workshop_spot: spot)).create? %>
-              <%= link_to "Leave feedback for #{other.display_name}",
-                    new_workshop_spot_workshop_feedback_path(spot),
-                    class: "px-3 py-1 bg-black text-white rounded" %>
+            <div class="actions" style="margin-top: 12px;">
+              <% if policy(WorkshopFeedback.new(workshop_spot: spot)).create? %>
+                <%= link_to "Leave feedback for #{other.display_name}",
+                      new_workshop_spot_workshop_feedback_path(spot), class: "btn btn--small" %>
+              <% end %>
+              <% if spot.reserved? && spot.feedbacks.empty? && policy(@workshop).mark_no_show? %>
+                <%= button_to "No-show", no_show_workshop_path(@workshop), params: { spot_id: spot.id },
+                      class: "btn btn--ghost btn--small",
+                      form: { data: { turbo_confirm: "Mark #{spot.photographer.display_name} as a no-show?" } } %>
+              <% end %>
+              <% if policy(SafetyReport.new(workshop_spot: spot, reporter: current_user)).create? %>
+                <%= link_to "Report a concern", new_workshop_spot_safety_report_path(spot), class: "btn btn--ghost btn--small" %>
+              <% end %>
+            </div>
+
+            <% spot.visible_feedbacks_for(current_user).each do |fb| %>
+              <div style="margin-top: 14px;">
+                <p class="meta" style="margin-bottom: 6px;"><%= fb.author.display_name %> · <%= fb.rating %>/5</p>
+                <div class="quote"><%= simple_format fb.comment %></div>
+              </div>
             <% end %>
-            <% if spot.reserved? && spot.feedbacks.empty? && policy(@workshop).mark_no_show? %>
-              <%= button_to "No-show", no_show_workshop_path(@workshop), params: { spot_id: spot.id },
-                    class: "px-3 py-1 border rounded",
-                    form: { data: { turbo_confirm: "Mark #{spot.photographer.display_name} as a no-show?" } } %>
+            <% if !spot.both_sides_posted? && spot.feedbacks.any? { |fb| fb.author_id == current_user.id } %>
+              <p class="hint" style="margin-top: 10px;">Only you can see this until the other person posts theirs.</p>
             <% end %>
           </div>
-
-          <% spot.visible_feedbacks_for(current_user).each do |fb| %>
-            <div class="mt-3 text-sm">
-              <strong><%= fb.author.display_name %></strong> · <%= fb.rating %>/5
-              <%= simple_format fb.comment %>
-            </div>
-          <% end %>
-          <% if !spot.both_sides_posted? && spot.feedbacks.any? { |fb| fb.author_id == current_user.id } %>
-            <p class="text-sm text-gray-500">Only you can see this until the other person posts theirs.</p>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
+        <% end %>
+      </div>
+    </section>
   <% end %>
 </div>
