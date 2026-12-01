@@ -30,6 +30,10 @@ class WorkshopSpot < ApplicationRecord
     feedbacks.distinct.count(:author_id) >= 2
   end
 
+  def awaiting_feedback_from?(user)
+    !feedbacks.exists?(author_id: user.id) && !safety_reports.exists?(reporter_id: user.id)
+  end
+
   # Hidden until both have posted, then visible to the two of them (and admins).
   def visible_feedbacks_for(user)
     return feedbacks if both_sides_posted? || user.admin_role?

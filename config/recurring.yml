@@ -17,3 +17,7 @@ production:
   send_feedback_reminders:
     class: SendFeedbackRemindersJob
     schedule: "0 10 * * * America/Denver"
+
+  expire_stale_booking_requests:
+    class: ExpireStaleBookingRequestsJob
+    schedule: every hour at minute 20

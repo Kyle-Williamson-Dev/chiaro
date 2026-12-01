@@ -1,6 +1,8 @@
 class Booking < ApplicationRecord
   include AASM
 
+  REQUEST_EXPIRES_AFTER = 7.days
+
   belongs_to :model, class_name: "User"
   belongs_to :photographer, class_name: "User"
   belongs_to :requester, class_name: "User", optional: true
@@ -82,6 +84,20 @@ class Booking < ApplicationRecord
   def cancel_by!(user, reason:)
     assign_attributes(cancelled_by: user, cancel_reason: reason, cancelled_at: Time.current)
     cancel!
+  end
+
+    # Cancelled by the system after nobody answered the request.
+  def expire!
+    assign_attributes(cancelled_by: nil, cancel_reason: :no_response, cancelled_at: Time.current)
+    cancel!
+  end
+
+  def expired?
+    cancelled? && cancelled_by_id.nil? && cancelled_for_no_response?
+  end
+
+  def expires_at
+    created_at + REQUEST_EXPIRES_AFTER
   end
 
   private

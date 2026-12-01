@@ -19,7 +19,10 @@
     <dd><%= link_to @booking.photographer.profile.display_name, profile_path(@booking.photographer.profile) %></dd>
     <dt>Status</dt>
     <dd><%= @booking.status.humanize %></dd>
-    <% if @booking.cancelled? %>
+    <% if @booking.expired? %>
+      <dt>Expired</dt>
+      <dd>No response within <%= Booking::REQUEST_EXPIRES_AFTER.inspect %> (<%= @booking.cancelled_at.to_date.to_fs(:long) %>)</dd>
+    <% elsif @booking.cancelled? %>
       <dt>Cancelled by</dt>
       <dd><%= @booking.cancelled_by&.display_name %> on <%= @booking.cancelled_at&.to_date&.to_fs(:long) %></dd>
       <dt>Reason</dt>
@@ -31,7 +34,7 @@
     <% if @booking.may_confirm? && policy(@booking).confirm? %>
       <%= button_to "Confirm booking", confirm_booking_path(@booking), method: :post, class: "btn" %>
     <% elsif @booking.may_confirm? %>
-      <p class="muted">Waiting for <%= other.display_name %> to confirm.</p>
+      <p class="muted">Waiting for <%= other.display_name %> to confirm. The request expires <%= @booking.expires_at.to_date.to_fs(:long) %>.</p>
     <% end %>
 
     <% if @booking.may_complete? && policy(@booking).complete? %>
