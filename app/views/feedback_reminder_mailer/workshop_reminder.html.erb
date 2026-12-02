@@ -1,7 +1,7 @@
 <p>Hi <%= @user.display_name %>,</p>
 
 <p>
-  <%= @workshop.title %> wrapped up on <%= @workshop.starts_at.to_date.to_fs(:long) %>.
+  <%= @workshop.title %> wrapped up on <%= @workshop.local_starts_at.to_date.to_fs(:long) %>.
   You still have feedback to leave for:
 </p>
 

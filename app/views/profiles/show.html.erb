@@ -59,7 +59,7 @@
             </p>
             <p class="meta" style="margin-top: 6px;">
               <%= workshop.shoot_type.humanize %> · <%= workshop.location_area %><br>
-              <%= workshop.starts_at.strftime("%a, %b %-d at %-l:%M %p") %>
+              <%= workshop.local_starts_at.strftime("%a, %b %-d at %-l:%M %p") %>
             </p>
             <p class="small" style="margin-top: 10px;">
               <%= number_to_currency(workshop.price) %> ·
@@ -131,7 +131,7 @@
         <% other = spot.photographer_id == @profile.user_id ? spot.workshop.host : spot.photographer %>
         <li class="list-row">
           <%= link_to other.profile.display_name, profile_path(other.profile) %>
-          <span class="meta">Workshop: <%= spot.workshop.title %> · <%= spot.workshop.starts_at.to_date.to_fs(:long) %></span>
+          <span class="meta">Workshop: <%= spot.workshop.title %> · <%= spot.workshop.local_starts_at.to_date.to_fs(:long) %></span>
         </li>
       <% end %>
     </ul>

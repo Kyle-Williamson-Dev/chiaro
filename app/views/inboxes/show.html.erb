@@ -74,7 +74,7 @@
     <ul class="list-plain">
       <% inbox.workshops_to_complete.each do |w| %>
         <li class="list-row">
-          <span><%= w.title %> · <%= w.starts_at.to_date.to_fs(:long) %></span>
+          <span><%= w.title %> · <%= w.local_starts_at.to_date.to_fs(:long) %></span>
           <%= link_to "Mark complete", workshop_path(w), class: "btn btn--small" %>
         </li>
       <% end %>

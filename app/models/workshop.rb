@@ -19,6 +19,7 @@ class Workshop < ApplicationRecord
   validate :host_must_be_a_model
   validate :starts_in_the_future, on: :create
   validate :capacity_covers_reserved_spots, on: :update
+  validate :time_zone_is_real
 
   scope :upcoming, -> { where("starts_at > ?", Time.current).order(:starts_at) }
 
@@ -48,7 +49,19 @@ class Workshop < ApplicationRecord
     update!(status: :completed, completed_at: Time.current)
   end 
 
+  def local_starts_at
+    starts_at.in_time_zone(time_zone)
+  end
+
+  def starts_at_label
+    local_starts_at&.strftime("%A, %B %-d at %-l:%M %p %Z")
+  end
+
   private
+
+  def time_zone_is_real
+    errors.add(:time_zone, "isn't a recognized time zone") unless ActiveSupport::TimeZone[time_zone.to_s]
+  end
 
   def host_must_be_a_model
     errors.add(:host, "must be a model") if host && !host.model_role?

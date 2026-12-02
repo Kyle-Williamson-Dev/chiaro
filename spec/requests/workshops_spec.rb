@@ -64,4 +64,16 @@ RSpec.describe "Workshops", type: :request do
     expect(response.body).to include("Window light")
     expect(response.body).not_to include("Secret draft")
   end
+
+  it "saves and shows the time in the workshop's own time zone" do
+    sign_in host
+    patch workshop_path(workshop), params: { workshop: {
+      time_zone: "Pacific Time (US & Canada)", starts_at: "2027-01-10T18:00"
+    } }
+
+    expect(workshop.reload.starts_at.utc.hour).to eq(2) # 6pm Pacific is 2am UTC the next day
+    get workshop_path(workshop)
+    expect(response.body).to include("6:00 PM PST")
+  end
+  
 end

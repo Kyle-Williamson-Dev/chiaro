@@ -21,7 +21,8 @@ class WorkshopsController < ApplicationController
   end
 
   def create
-    @workshop = current_user.hosted_workshops.new(workshop_params)
+    @workshop = current_user.hosted_workshops.new
+    assign_in_workshop_zone(@workshop)
     authorize @workshop
     if @workshop.save
       redirect_to @workshop, notice: "Draft saved. Publish it when you're ready."
@@ -36,7 +37,8 @@ class WorkshopsController < ApplicationController
 
   def update
     authorize @workshop
-    if @workshop.update(workshop_params)
+    assign_in_workshop_zone(@workshop)
+    if @workshop.save
       redirect_to @workshop, notice: "Workshop updated."
     else
       render :edit, status: :unprocessable_entity
@@ -109,7 +111,18 @@ class WorkshopsController < ApplicationController
   end
 
   def workshop_params
-    params.require(:workshop).permit(:title, :description, :shoot_type, :starts_at,
+    params.require(:workshop).permit(:title, :description, :shoot_type, :starts_at, :time_zone,
                                      :capacity, :price, :location_area, :address, :boundaries)
+  end
+
+    # Read "6:00 PM" in the workshop's own time zone, not the server's.
+  def assign_in_workshop_zone(workshop)
+    attrs = workshop_params
+    workshop.assign_attributes(attrs.except(:starts_at))
+
+    zone = ActiveSupport::TimeZone[workshop.time_zone.to_s] || Time.zone
+    if attrs.key?(:starts_at)
+      workshop.starts_at = attrs[:starts_at].present? ? zone.parse(attrs[:starts_at]) : nil
+    end
   end
 end

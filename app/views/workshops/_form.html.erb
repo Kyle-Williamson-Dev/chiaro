@@ -22,8 +22,13 @@
     </div>
     <div class="field">
       <%= f.label :starts_at, "Date and time" %>
-      <%= f.datetime_local_field :starts_at %>
+      <%= f.datetime_local_field :starts_at, value: @workshop.local_starts_at&.strftime("%Y-%m-%dT%H:%M") %>
     </div>
+  </div>
+
+  <div class="field">
+    <%= f.label :time_zone, "Time zone (where the workshop happens)" %>
+    <%= f.time_zone_select :time_zone, ActiveSupport::TimeZone.us_zones %>
   </div>
 
   <div class="field">

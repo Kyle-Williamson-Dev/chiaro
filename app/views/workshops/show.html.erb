@@ -16,7 +16,7 @@
 
   <dl class="details card">
     <dt>When</dt>
-    <dd><%= @workshop.starts_at.strftime("%A, %B %-d at %-l:%M %p") %></dd>
+    <dd><%= @workshop.starts_at_label %></dd>
     <dt>Price</dt>
     <dd><%= number_to_currency(@workshop.price) %></dd>
     <dt>Spots</dt>

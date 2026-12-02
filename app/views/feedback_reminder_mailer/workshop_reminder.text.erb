@@ -1,6 +1,6 @@
 Hi <%= @user.display_name %>,
 
-<%= @workshop.title %> wrapped up on <%= @workshop.starts_at.to_date.to_fs(:long) %>. You still have feedback to leave for:
+<%= @workshop.title %> wrapped up on <%= @workshop.local_starts_at.to_date.to_fs(:long) %>. You still have feedback to leave for:
 
 <% @spots.each do |spot| %>
 - <%= spot.other_party_for(@user).display_name %>: <%= new_workshop_spot_workshop_feedback_url(spot) %>

@@ -15,7 +15,7 @@
   <div class="card-grid">
     <% @workshops.each do |workshop| %>
       <%= link_to workshop_path(workshop), class: "card" do %>
-        <p class="meta"><%= workshop.starts_at.strftime("%a, %b %-d · %-l:%M %p") %></p>
+        <p class="meta"><%= workshop.local_starts_at.strftime("%a, %b %-d · %-l:%M %p") %></p>
         <p class="card-title" style="margin-top: 6px;">
           <%= workshop.title %>
           <% unless workshop.published? %><span class="badge badge--quiet"><%= workshop.status %></span><% end %>
