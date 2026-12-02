@@ -1,7 +1,7 @@
 <%
   # Right-hand photo on desktop, darkened background on phones and tablets.
   # Any image in app/assets/images/ works.
-  signup_image = "briannasignup3.jpg"
+  signup_image = "briannasignup3.webp"
 
   # Landing page buttons link here with ?role=model or ?role=photographer.
   chosen_role = params[:role].presence_in(%w[model photographer]) || resource.role.to_s
