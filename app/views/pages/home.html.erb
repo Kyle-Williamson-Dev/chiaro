@@ -1,10 +1,19 @@
 <%
   # ── Photos ─────────────────────────────────────────────
   # Swap these for any images in app/assets/images/.
-  hero_image     = "Chelsea.webp"   # desktop: wide, subject on the left
-  hero_mobile    = "Chelsea4.webp"  # phones + tablets: portrait
-  booking_image  = "Meli-1.webp"    # same photo as the sign-in page
-  workshop_image = "Isa.webp"
+  hero_image  = "Chelsea.webp"   # desktop: wide, subject on the left
+  hero_mobile = "Chelsea4.webp"  # phones + tablets: portrait
+
+  # ── Optional background photo for ONE section ──────────
+  # Use a landscape image. Leave bg_image as nil for no photo.
+  # bg_section: :manifesto, :how, :workshops or :closing
+  bg_image   = "ChelseaG.jpg"              # e.g. "Studio-wide.webp"
+  bg_section = :manifesto
+
+  photo_bg = lambda do |section|
+    next {} unless bg_image.present? && bg_section == section
+    { class: "lp-photo-bg", style: "--section-bg: url('#{image_path(bg_image)}')" }
+  end
 
   apply_model_path        = new_user_registration_path(role: "model")
   apply_photographer_path = new_user_registration_path(role: "photographer")
@@ -70,12 +79,13 @@
   </section>
 
   <%# ── Manifesto ─────────────────────────────────────── %>
-  <section class="lp-manifesto">
+  <% bg = photo_bg.(:manifesto) %>
+  <%= tag.section class: ["lp-manifesto", bg[:class]], style: bg[:style] do %>
     <div class="lp-wrap">
       <p>Most platforms are directories. Chiaro is a handshake — <em>made before the shoot, honored during it, and credited after.</em></p>
       <span class="lp-kicker"><span class="lp-kicker-rule"></span> From chiaroscuro — the play of light and shadow</span>
     </div>
-  </section>
+  <% end %>
 
   <%# ── i. Standards ──────────────────────────────────── %>
   <section class="lp-standards" id="standards">
@@ -102,37 +112,45 @@
   </section>
 
   <%# ── ii. How a booking works ───────────────────────── %>
-  <section class="lp-split lp-split--raised" id="how">
-    <%= image_tag booking_image, class: "lp-split-img", loading: "lazy",
-          alt: "Black and white window-light portrait of a model, hands in her hair" %>
-    <div class="lp-split-body">
-      <div class="lp-heading"><span class="lp-folio">ii.</span><h2>How a booking works</h2></div>
-      <ol class="lp-steps">
-        <li><span class="lp-step-num">01</span><div><strong>Connect</strong><span>Find each other through member search, take a look at the work, and connect. No connection, no booking request. No cold messages from strangers.</span></div></li>
-        <li><span class="lp-step-num">02</span><div><strong>Request</strong><span>Either of you can request a session from a connected profile. It stays a request until the other person says yes.</span></div></li>
-        <li><span class="lp-step-num">03</span><div><strong>Shoot</strong><span>Your boundaries live on your profile, so they’re part of the conversation long before anyone picks up a camera.</span></div></li>
-        <li><span class="lp-step-num">04</span><div><strong>Credit</strong><span>You both leave feedback. It unlocks for each of you at the same time, and the session is credited to both profiles.</span></div></li>
-      </ol>
-      <p class="lp-note">If anything ever feels off, file a private safety report. Only Chiaro’s admins read it, and it counts in place of your feedback.</p>
+  <% bg = photo_bg.(:how) %>
+  <%= tag.section id: "how", class: ["lp-textsec", "lp-textsec--raised", bg[:class]], style: bg[:style] do %>
+    <div class="lp-wrap lp-textsec-grid">
+      <div class="lp-textsec-head">
+        <div class="lp-heading"><span class="lp-folio">ii.</span><h2>How a booking works</h2></div>
+        <p class="lp-textsec-pull">Four steps. No surprises.</p>
+      </div>
+      <div class="lp-textsec-body">
+        <ol class="lp-steps">
+          <li><span class="lp-step-num">01</span><div><strong>Connect</strong><span>Find each other through member search, take a look at the work, and connect. No connection, no booking request. No cold messages from strangers.</span></div></li>
+          <li><span class="lp-step-num">02</span><div><strong>Request</strong><span>Either of you can request a session from a connected profile. It stays a request until the other person says yes.</span></div></li>
+          <li><span class="lp-step-num">03</span><div><strong>Shoot</strong><span>Your boundaries live on your profile, so they’re part of the conversation long before anyone picks up a camera.</span></div></li>
+          <li><span class="lp-step-num">04</span><div><strong>Credit</strong><span>You both leave feedback. It unlocks for each of you at the same time, and the session is credited to both profiles.</span></div></li>
+        </ol>
+        <p class="lp-note">If anything ever feels off, file a private safety report. Only Chiaro’s admins read it, and it counts in place of your feedback.</p>
+      </div>
     </div>
-  </section>
+  <% end %>
 
   <%# ── iii. Workshops ────────────────────────────────── %>
-  <section class="lp-split lp-split--flip" id="workshops">
-    <%= image_tag workshop_image, class: "lp-split-img", loading: "lazy",
-          alt: "Black and white fine art nude of a model seated on a wooden stool in a sunlit room" %>
-    <div class="lp-split-body">
-      <div class="lp-heading"><span class="lp-folio">iii.</span><h2>Workshops, hosted by models</h2></div>
-      <p class="lp-split-lede">Know your angles and your light? Run the room. Plan the session, set your price, cap the spots and attach your boundaries. Vetted photographers reserve a place, and the studio address stays hidden until they have.</p>
-      <ul class="lp-checklist">
-        <li>Vetted photographers only</li>
-        <li>You cap the spots</li>
-        <li>Address revealed after booking</li>
-        <li>Every attendee credits you</li>
-      </ul>
-      <p class="lp-note">Hosting opens after three credited sessions, so every host has a track record.</p>
+  <% bg = photo_bg.(:workshops) %>
+  <%= tag.section id: "workshops", class: ["lp-textsec", bg[:class]], style: bg[:style] do %>
+    <div class="lp-wrap lp-textsec-grid">
+      <div class="lp-textsec-head">
+        <div class="lp-heading"><span class="lp-folio">iii.</span><h2>Workshops, hosted by models</h2></div>
+        <p class="lp-textsec-pull">Know your angles and your light? Run the room.</p>
+      </div>
+      <div class="lp-textsec-body">
+        <p class="lp-textsec-intro">Plan the session, set your price, cap the spots and attach your boundaries. Vetted photographers reserve a place, and the studio address stays hidden until they have.</p>
+        <ul class="lp-checklist">
+          <li>Vetted photographers only</li>
+          <li>You cap the spots</li>
+          <li>Address revealed after booking</li>
+          <li>Every attendee credits you</li>
+        </ul>
+        <p class="lp-note">Hosting opens after three credited sessions, so every host has a track record.</p>
+      </div>
     </div>
-  </section>
+  <% end %>
 
   <%# ── iv. For photographers ─────────────────────────── %>
   <section class="lp-paper" id="photographers">
@@ -164,7 +182,8 @@
   </section>
 
   <%# ── Closing ───────────────────────────────────────── %>
-  <section class="lp-closing">
+  <% bg = photo_bg.(:closing) %>
+  <%= tag.section class: ["lp-closing", bg[:class]], style: bg[:style] do %>
     <div class="lp-wrap">
       <span class="lp-kicker">Founding cohort</span>
       <h2>Step into the light <em>on your terms.</em></h2>
@@ -174,7 +193,7 @@
         <%= link_to "Member sign in", new_user_session_path, class: "lp-btn lp-btn--ghost lp-btn--lg" %>
       </div>
     </div>
-  </section>
+  <% end %>
 </main>
 
 <footer class="lp-footer">
