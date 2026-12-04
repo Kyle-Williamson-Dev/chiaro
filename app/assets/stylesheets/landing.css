@@ -407,18 +407,13 @@ body.lp-body {
 
 /* ── ii / iii. Photo + text split sections ──────────────── */
 
-.lp-split { display: grid; }
-.lp-split--raised {
-  background: var(--ink-raised);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
 .lp-split-img {
   width: 100%;
   height: 100%;
   min-height: 460px;
   max-height: 80vh;
   object-fit: cover;
+  object-position: 50% 20%;
 }
 .lp-split-body {
   display: flex;
@@ -428,8 +423,10 @@ body.lp-body {
   padding: clamp(56px, 7vw, 112px) var(--gutter);
 }
 @media (min-width: 1024px) {
-  .lp-split { grid-template-columns: 1fr 1fr; }
-  .lp-split-img { min-height: 720px; max-height: none; }
+  /* Photo takes ~40%, text gets the room; the image no longer towers over the copy. */
+  .lp-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .lp-split--flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .lp-split-img { min-height: 560px; max-height: 820px; }
   .lp-split-body { padding-left: clamp(48px, 6vw, 96px); padding-right: clamp(48px, 6vw, 96px); }
   .lp-split--flip .lp-split-img { order: 2; }
 }
@@ -491,6 +488,28 @@ body.lp-body {
 @media (min-width: 600px) { .lp-terms div { grid-template-columns: 180px 1fr; gap: 16px; } }
 .lp-terms dt { font-weight: 600; }
 .lp-terms dd { margin: 0; color: var(--paper-text); }
+
+/* ── A note from the founder ────────────────────────────── */
+
+.lp-founder { padding: clamp(80px, 9vw, 140px) 0; border-bottom: 1px solid var(--line); }
+.lp-founder .lp-wrap { max-width: 860px; display: flex; flex-direction: column; gap: 28px; }
+.lp-founder blockquote {
+  margin: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.35;
+  letter-spacing: -0.3px;
+  color: var(--ivory);
+  text-wrap: pretty;
+}
+.lp-founder cite {
+  font-style: normal;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
 
 /* ── Closing call to action ─────────────────────────────── */
 

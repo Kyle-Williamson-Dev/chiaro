@@ -1,9 +1,9 @@
 <%
   # ── Photos ─────────────────────────────────────────────
   # Swap these for any images in app/assets/images/.
-  hero_image     = "Chelsea.webp"      # desktop: wide, subject on the left
+  hero_image     = "Chelsea.webp"   # desktop: wide, subject on the left
   hero_mobile    = "Chelsea4.webp"  # phones + tablets: portrait
-  booking_image  = "Meli-1.webp"       # same photo as the sign-in page
+  booking_image  = "Meli-1.webp"    # same photo as the sign-in page
   workshop_image = "Isa.webp"
 
   apply_model_path        = new_user_registration_path(role: "model")
@@ -46,8 +46,9 @@
       <span class="lp-kicker">Founding cohort <span class="lp-kicker-rule"></span> <span class="lp-hide-sm">Invitation only</span></span>
       <h1>The craft lives in the shadows. <em>The terms don’t.</em></h1>
       <p class="lp-hero-lede">
-        Chiaro is a private network for boudoir and fine art nude work. Photographers are vetted before you ever see them,
-        every shoot is paid or clearly defined, and boundaries are agreed in writing before anyone books.
+        Chiaro is a private home for boudoir and fine art nude work. Every member is reviewed by a real person,
+        you connect before anyone can book, and your boundaries are on the table from the very first hello.
+        Trust first. Camera second.
       </p>
       <div class="lp-hero-actions">
         <%= link_to "Apply as a model", apply_model_path, class: "lp-btn lp-btn--brass lp-btn--lg" %>
@@ -61,8 +62,8 @@
   <section class="lp-rules" aria-label="Platform rules">
     <ul class="lp-wrap">
       <li>VETTED ON BOTH SIDES</li>
-      <li>PAID OR CLEARLY DEFINED</li>
-      <li>BOUNDARIES IN WRITING</li>
+      <li>CONNECT BEFORE YOU BOOK</li>
+      <li>BOUNDARIES UP FRONT</li>
       <li>CREDITS AFTER EVERY SHOOT</li>
       <li>NO ADS, EVER</li>
     </ul>
@@ -71,7 +72,7 @@
   <%# ── Manifesto ─────────────────────────────────────── %>
   <section class="lp-manifesto">
     <div class="lp-wrap">
-      <p>Most platforms are directories. Chiaro is a set of agreements — <em>made before the shoot, kept during it, and credited after.</em></p>
+      <p>Most platforms are directories. Chiaro is a handshake — <em>made before the shoot, honored during it, and credited after.</em></p>
       <span class="lp-kicker"><span class="lp-kicker-rule"></span> From chiaroscuro — the play of light and shadow</span>
     </div>
   </section>
@@ -83,18 +84,18 @@
       <div class="lp-standards-grid">
         <article class="lp-standard">
           <span class="lp-standard-num">01</span>
-          <h3>Vetted in both directions</h3>
-          <p>Photographers are reviewed on their portfolio, references and conduct before a model ever sees them. Models confirm their identity through a third-party verification service, so Chiaro never holds copies of anyone’s ID.</p>
+          <h3>A person reads every application</h3>
+          <p>No algorithm decides who gets in. Models and photographers apply with their work and a few words about what they’re after, and nobody joins until a real person has looked it over.</p>
         </article>
         <article class="lp-standard">
           <span class="lp-standard-num">02</span>
-          <h3>Boundaries before bookings</h3>
-          <p>Every booking carries a written boundaries agreement, a contract and a model release, all signed inside the booking thread. Nothing gets settled in a DM after the fact.</p>
+          <h3>You decide who sees what</h3>
+          <p>Choose up to six preview photos for members to see. The rest of your portfolio stays private until you’ve connected, and it’s served through links that expire within minutes, so a copied link goes nowhere.</p>
         </article>
         <article class="lp-standard">
           <span class="lp-standard-num">03</span>
           <h3>Credits aren’t optional</h3>
-          <p>After each session, both sides leave feedback and credit each other. Until you do, you can’t book again. Reputation on Chiaro is built into how it works, not left to chance.</p>
+          <p>After every session, you both leave honest feedback and credit each other. Skip it and you can’t book again. Reputation here is earned one shoot at a time. It can’t be bought.</p>
         </article>
       </div>
     </div>
@@ -107,11 +108,12 @@
     <div class="lp-split-body">
       <div class="lp-heading"><span class="lp-folio">ii.</span><h2>How a booking works</h2></div>
       <ol class="lp-steps">
-        <li><span class="lp-step-num">01</span><div><strong>Request</strong><span>A vetted photographer sends a request with the shoot type, date and concept.</span></div></li>
-        <li><span class="lp-step-num">02</span><div><strong>Agree</strong><span>Boundaries, contract and model release are signed in the booking thread before the date is confirmed.</span></div></li>
-        <li><span class="lp-step-num">03</span><div><strong>Shoot</strong><span>Every message, file and signature stays with the booking, in one place.</span></div></li>
-        <li><span class="lp-step-num">04</span><div><strong>Credit</strong><span>You both leave feedback, and the session is credited to both profiles.</span></div></li>
+        <li><span class="lp-step-num">01</span><div><strong>Connect</strong><span>Find each other through member search, take a look at the work, and connect. No connection, no booking request. No cold messages from strangers.</span></div></li>
+        <li><span class="lp-step-num">02</span><div><strong>Request</strong><span>Either of you can request a session from a connected profile. It stays a request until the other person says yes.</span></div></li>
+        <li><span class="lp-step-num">03</span><div><strong>Shoot</strong><span>Your boundaries live on your profile, so they’re part of the conversation long before anyone picks up a camera.</span></div></li>
+        <li><span class="lp-step-num">04</span><div><strong>Credit</strong><span>You both leave feedback. It unlocks for each of you at the same time, and the session is credited to both profiles.</span></div></li>
       </ol>
+      <p class="lp-note">If anything ever feels off, file a private safety report. Only Chiaro’s admins read it, and it counts in place of your feedback.</p>
     </div>
   </section>
 
@@ -121,14 +123,14 @@
           alt: "Black and white fine art nude of a model seated on a wooden stool in a sunlit room" %>
     <div class="lp-split-body">
       <div class="lp-heading"><span class="lp-folio">iii.</span><h2>Workshops, hosted by models</h2></div>
-      <p class="lp-split-lede">Only models can host. You plan the session, cap the spots and attach your boundaries. Vetted photographers book a place, and the studio address is shared only after they’ve booked.</p>
+      <p class="lp-split-lede">Know your angles and your light? Run the room. Plan the session, set your price, cap the spots and attach your boundaries. Vetted photographers reserve a place, and the studio address stays hidden until they have.</p>
       <ul class="lp-checklist">
         <li>Vetted photographers only</li>
-        <li>Capped spots</li>
-        <li>Location revealed after booking</li>
+        <li>You cap the spots</li>
+        <li>Address revealed after booking</li>
         <li>Every attendee credits you</li>
       </ul>
-      <p class="lp-note">Hosting opens once you have a track record of credited bookings.</p>
+      <p class="lp-note">Hosting opens after three credited sessions, so every host has a track record.</p>
     </div>
   </section>
 
@@ -137,14 +139,27 @@
     <div class="lp-wrap lp-paper-grid">
       <div class="lp-paper-intro">
         <div class="lp-heading"><span class="lp-folio">iv.</span><h2>For photographers</h2></div>
-        <p>Work with models whose identity is verified and whose credits are real. Contracts, releases and message history stay with each booking, so there’s nothing to chase afterward.</p>
+        <p>Work with models who chose to be here. Every member is reviewed, every portfolio is real, and every credit was earned on an actual shoot. Connect, book, shoot, credit, all in one place.</p>
         <%= link_to "Request a photographer invite", apply_photographer_path, class: "lp-btn lp-btn--ink" %>
       </div>
       <dl class="lp-terms">
-        <div><dt>Membership</dt><dd>By review. Portfolio, references and conduct are checked before you can book.</dd></div>
-        <div><dt>Workshops</dt><dd>Book a place at a workshop hosted by a model you’d like to work with.</dd></div>
-        <div><dt>What you won’t find</dt><dd>Ads, paid placement, or pay-to-be-seen tiers.</dd></div>
+        <div><dt>Membership</dt><dd>By application. Show us your portfolio, tell us what you’re after, and a person reviews every one.</dd></div>
+        <div><dt>Workshops</dt><dd>Reserve a spot at a model-hosted workshop. It’s a great way to meet someone you’d love to book.</dd></div>
+        <div><dt>What you won’t find</dt><dd>Ads, paid placement, or pay-to-be-seen tiers. Ever.</dd></div>
       </dl>
+    </div>
+  </section>
+
+  <%# ── A note from the founder ───────────────────────── %>
+  <section class="lp-founder">
+    <div class="lp-wrap">
+      <span class="lp-kicker">A note from the founder <span class="lp-kicker-rule"></span></span>
+      <blockquote>
+        I’m Kyle. I’ve spent nearly four years photographing boudoir and fine art nudes in Denver as Figure + Form.
+        The best sessions I’ve had all started the same way: trust first, camera second.
+        Chiaro is built to make that the default, not the exception.
+      </blockquote>
+      <cite>— Kyle, founder of Chiaro</cite>
     </div>
   </section>
 
@@ -153,7 +168,7 @@
     <div class="lp-wrap">
       <span class="lp-kicker">Founding cohort</span>
       <h2>Step into the light <em>on your terms.</em></h2>
-      <p>Applications are read by a person. Models who travel to shoot are welcome from anywhere.</p>
+      <p>Every application is read by a person, not sorted by an algorithm. Based in Denver, and open to models who travel to shoot, wherever the light takes you.</p>
       <div class="lp-closing-actions">
         <%= link_to "Apply as a model", apply_model_path, class: "lp-btn lp-btn--brass lp-btn--lg" %>
         <%= link_to "Member sign in", new_user_session_path, class: "lp-btn lp-btn--ghost lp-btn--lg" %>
