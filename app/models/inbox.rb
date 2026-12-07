@@ -36,12 +36,17 @@ class Inbox
   end
 
   def count
-    @count ||= [connection_requests, booking_requests, bookings_owing_feedback,
-                workshop_spots_owing_feedback, workshops_to_complete,
-                pending_applications, pending_reports].sum(&:count)
+    @count ||= [connection_requests, booking_requests, chaperones_to_acknowledge, bookings_owing_feedback,
+            workshop_spots_owing_feedback, workshops_to_complete,
+            pending_applications, pending_reports].sum(&:count)
   end
 
   def empty?
     count.zero?
+  end
+
+  def chaperones_to_acknowledge
+    Booking.where(photographer: @user, chaperone: true, chaperone_acknowledged_at: nil,
+                  status: [:requested, :confirmed]).includes(model: :profile)
   end
 end

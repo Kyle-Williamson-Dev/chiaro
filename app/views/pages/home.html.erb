@@ -8,7 +8,7 @@
   # Use a landscape image. Leave bg_image as nil for no photo.
   # bg_section: :manifesto, :how, :workshops or :closing
   bg_image   = "ChelseaG.jpg"              # e.g. "Studio-wide.webp"
-  bg_section = :manifesto
+  bg_section = :how
 
   photo_bg = lambda do |section|
     next {} unless bg_image.present? && bg_section == section

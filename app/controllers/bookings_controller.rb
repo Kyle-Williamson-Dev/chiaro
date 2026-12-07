@@ -38,7 +38,9 @@ class BookingsController < ApplicationController
       @booking.photographer = @other
     end
 
-    if @booking.save
+    assign_schedule(@booking)
+
+    if @booking.save(context: [:create, :request])
       redirect_to @booking, notice: "Booking requested."
     elsif @other
       render :new, status: :unprocessable_entity
@@ -69,6 +71,23 @@ class BookingsController < ApplicationController
     redirect_to @booking, notice: "Booking cancelled."
   end
 
+  def chaperone
+    @booking = Booking.find(params[:id])
+    authorize @booking, :update_chaperone?
+    bringing = params[:chaperone] == "1"
+    @booking.update!(chaperone: bringing,
+                     chaperone_name: (bringing ? params[:chaperone_name].presence : nil),
+                     chaperone_acknowledged_at: nil)
+    redirect_to @booking, notice: (bringing ? "Chaperone noted. The photographer will be asked to acknowledge it." : "Chaperone removed.")
+  end
+
+  def acknowledge_chaperone
+    @booking = Booking.find(params[:id])
+    authorize @booking
+    @booking.update!(chaperone_acknowledged_at: Time.current)
+    redirect_to @booking, notice: "Chaperone acknowledged."
+  end
+
   private
 
   def require_feedback_first
@@ -92,5 +111,16 @@ class BookingsController < ApplicationController
   def counterparts
     role = current_user.photographer_role? ? :model : :photographer
     current_user.connected_users.where(role: role).application_approved
+  end
+
+  # Date, times and place, read in the booking's own time zone (same approach as workshops).
+  def assign_schedule(booking)
+    attrs = params.fetch(:booking, {}).permit(:starts_at, :ends_at, :time_zone, :location)
+    booking.time_zone = attrs[:time_zone] if attrs[:time_zone].present?
+    booking.location = attrs[:location]
+
+    zone = ActiveSupport::TimeZone[booking.time_zone.to_s] || Time.zone
+    booking.starts_at = attrs[:starts_at].present? ? zone.parse(attrs[:starts_at]) : nil
+    booking.ends_at   = attrs[:ends_at].present?   ? zone.parse(attrs[:ends_at])   : nil
   end
 end

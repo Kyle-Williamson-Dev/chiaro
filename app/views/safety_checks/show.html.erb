@@ -1,0 +1,43 @@
+<% content_for :title, "Safety check-in" %>
+<% content_for :head do %><meta name="robots" content="noindex, nofollow"><% end %>
+<% member = @buddy.user %>
+
+<div class="narrow">
+  <header class="page-header">
+    <div>
+      <p class="kicker">Private safety link</p>
+      <h1 class="page-title">Hi <%= @buddy.name %>.</h1>
+      <p class="lede"><%= member.display_name %> added you as their safety buddy for a photo session. Please don't share this page.</p>
+    </div>
+  </header>
+
+  <% if @buddy.checked_in? %>
+    <p class="flash" style="margin-bottom: 24px;">
+      <%= member.display_name %> checked in safe at <%= @buddy.checked_in_at.in_time_zone(@booking.time_zone).strftime("%-l:%M %p %Z") %>.
+    </p>
+  <% elsif @buddy.overdue? %>
+    <p class="flash flash--alert" style="margin-bottom: 24px;">
+      <%= member.display_name %> hasn't checked in yet. The session was due to end at
+      <%= @booking.local_ends_at.strftime("%-l:%M %p %Z") %>. Try reaching them. If you think they're in danger, call 911.
+    </p>
+  <% else %>
+    <p class="hint" style="margin-bottom: 24px;">
+      Not checked in yet. They'll tap "I'm safe" when the session wraps up. This page will say so.
+    </p>
+  <% end %>
+
+  <dl class="details card">
+    <dt>Shooting with</dt>
+    <dd><%= @buddy.other_party.display_name %> (<%= @buddy.other_party.role.humanize.downcase %>)</dd>
+    <dt>When</dt>
+    <dd><%= @booking.when_label %></dd>
+    <dt>Where</dt>
+    <dd><%= @booking.location %></dd>
+    <% if @booking.chaperone? %>
+      <dt>Chaperone</dt>
+      <dd><%= @booking.chaperone_name.presence || "Yes" %></dd>
+    <% end %>
+  </dl>
+
+  <p class="hint section">This link stops working a day after the session, and your details are deleted then.</p>
+</div>

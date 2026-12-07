@@ -19,6 +19,7 @@
           <div>
             <p class="card-title"><%= other.display_name %></p>
             <p class="meta">
+              <%= booking.starts_at ? booking.local_starts_at.strftime("%a, %b %-d · %-l:%M %p") : "requested #{booking.created_at.to_date.to_fs(:long)}" %>
               <%= other.role.humanize %> · requested <%= booking.created_at.to_date.to_fs(:long) %>
             </p>
           </div>

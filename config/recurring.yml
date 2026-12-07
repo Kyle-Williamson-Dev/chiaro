@@ -21,3 +21,7 @@ production:
   expire_stale_booking_requests:
     class: ExpireStaleBookingRequestsJob
     schedule: every hour at minute 20
+
+  purge_safety_buddies:
+    class: PurgeSafetyBuddiesJob
+    schedule: every hour at minute 40

@@ -23,6 +23,28 @@
 
     <%= f.hidden_field counterpart_key, value: @other.id %>
 
+    <div class="field-pair">
+      <div class="field">
+        <%= f.label :starts_at, "Starts" %>
+        <%= f.datetime_local_field :starts_at, value: @booking.local_starts_at&.strftime("%Y-%m-%dT%H:%M") %>
+      </div>
+      <div class="field">
+        <%= f.label :ends_at, "Ends" %>
+        <%= f.datetime_local_field :ends_at, value: @booking.local_ends_at&.strftime("%Y-%m-%dT%H:%M") %>
+      </div>
+    </div>
+
+    <div class="field">
+      <%= f.label :time_zone, "Time zone (where the shoot happens)" %>
+      <%= f.time_zone_select :time_zone, ActiveSupport::TimeZone.us_zones %>
+    </div>
+
+    <div class="field">
+      <%= f.label :location, "Location" %>
+      <%= f.text_field :location, placeholder: "Studio address, or where you'll meet" %>
+      <span class="hint">Only the two of you can see this.</span>
+    </div>
+
     <div class="actions">
       <%= f.submit "Send request", class: "btn" %>
       <%= link_to "Cancel", profile_path(@other.profile), class: "btn btn--ghost" %>

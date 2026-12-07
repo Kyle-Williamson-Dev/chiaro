@@ -5,6 +5,11 @@ RSpec.describe "Bookings", type: :request do
   let(:photographer) { User.create!(email: "reqphoto@example.com", password: "password123", approval_status: :approved, role: "photographer") }
   let(:stranger) { User.create!(email: "reqstranger@example.com", password: "password123", approval_status: :approved, role: "model") }
 
+  def schedule
+    day = 1.week.from_now.to_date
+    { starts_at: "#{day}T10:00", ends_at: "#{day}T13:00", location: "Studio 5, Denver" }
+  end
+
   describe "GET /bookings/:id" do
     it "allows a party to the booking to view it" do
       booking = Booking.create!(model: model, photographer: photographer, requester: model)
@@ -39,9 +44,19 @@ RSpec.describe "Bookings", type: :request do
       Connection.create!(requester: photographer, recipient: model, status: :accepted)
       sign_in model
 
-      post bookings_path, params: { booking: { photographer_id: photographer.id } }
+      post bookings_path, params: { booking: { photographer_id: photographer.id, **schedule } }
 
       expect(response).to redirect_to(Booking.last)
+      expect(Booking.last.location).to eq("Studio 5, Denver")
+    end
+
+    it "requires a date, times and a location" do
+      Connection.create!(requester: photographer, recipient: model, status: :accepted)
+      sign_in model
+
+      expect {
+        post bookings_path, params: { booking: { photographer_id: photographer.id } }
+      }.not_to change(Booking, :count)
     end
 
     it "blocks a new booking if the user has pending feedback" do
@@ -52,7 +67,7 @@ RSpec.describe "Bookings", type: :request do
 
       sign_in model
 
-      post bookings_path, params: { booking: { photographer_id: photographer.id } }
+      post bookings_path, params: { booking: { photographer_id: photographer.id, **schedule } }
 
       expect(response).to redirect_to(new_booking_feedback_path(old_booking))
       expect(flash[:alert]).to include("Leave feedback")
@@ -62,7 +77,7 @@ RSpec.describe "Bookings", type: :request do
       Connection.create!(requester: photographer, recipient: model, status: :accepted)
       sign_in photographer
 
-      post bookings_path, params: { booking: { model_id: model.id } }
+      post bookings_path, params: { booking: { model_id: model.id, **schedule } }
 
       booking = Booking.last
       expect(response).to redirect_to(booking)
@@ -77,14 +92,14 @@ RSpec.describe "Bookings", type: :request do
                                    application_note: "Still waiting on approval, but eager to start shooting.")
       sign_in photographer
       expect {
-        post bookings_path, params: { booking: { model_id: pending_model.id } }
+        post bookings_path, params: { booking: { model_id: pending_model.id, **schedule } }
       }.not_to change(Booking, :count)
     end
 
     it "won't book someone you aren't connected with" do
       sign_in photographer
       expect {
-        post bookings_path, params: { booking: { model_id: model.id } }
+        post bookings_path, params: { booking: { model_id: model.id, **schedule } }
       }.not_to change(Booking, :count)
     end
   end

@@ -26,6 +26,11 @@ Rails.application.routes.draw do
       post :confirm
       post :complete
       post :cancel
+      patch :chaperone
+      post :acknowledge_chaperone
+    end
+    resource :safety_buddy, only: [:new, :create, :destroy] do
+      post :check_in
     end
   end
 
@@ -57,6 +62,8 @@ Rails.application.routes.draw do
   end
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
+
+  get "safety/:token", to: "safety_checks#show", as: :safety_check
 
   root "pages#home"
 end

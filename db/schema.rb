@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_153952) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_212027) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -53,6 +53,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_153952) do
     t.bigint "cancelled_by_id"
     t.integer "cancel_reason"
     t.datetime "cancelled_at"
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.string "time_zone", default: "Mountain Time (US & Canada)", null: false
+    t.string "location"
+    t.boolean "chaperone", default: false, null: false
+    t.string "chaperone_name"
+    t.datetime "chaperone_acknowledged_at"
     t.index ["cancelled_by_id"], name: "index_bookings_on_cancelled_by_id"
     t.index ["model_id"], name: "index_bookings_on_model_id"
     t.index ["photographer_id"], name: "index_bookings_on_photographer_id"
@@ -105,6 +112,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_153952) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
+  end
+
+  create_table "safety_buddies", force: :cascade do |t|
+    t.bigint "booking_id", null: false
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.string "contact", null: false
+    t.datetime "consent_confirmed_at", null: false
+    t.string "token", null: false
+    t.datetime "checked_in_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id", "user_id"], name: "index_safety_buddies_on_booking_id_and_user_id", unique: true
+    t.index ["booking_id"], name: "index_safety_buddies_on_booking_id"
+    t.index ["token"], name: "index_safety_buddies_on_token", unique: true
+    t.index ["user_id"], name: "index_safety_buddies_on_user_id"
   end
 
   create_table "safety_reports", force: :cascade do |t|
@@ -203,6 +226,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_153952) do
   add_foreign_key "feedbacks", "users", column: "author_id"
   add_foreign_key "portfolio_images", "profiles"
   add_foreign_key "profiles", "users"
+  add_foreign_key "safety_buddies", "bookings"
+  add_foreign_key "safety_buddies", "users"
   add_foreign_key "safety_reports", "bookings"
   add_foreign_key "safety_reports", "users", column: "reporter_id"
   add_foreign_key "safety_reports", "workshop_spots"

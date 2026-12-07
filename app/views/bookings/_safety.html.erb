@@ -1,0 +1,69 @@
+<% if @booking.starts_at && !@booking.cancelled? %>
+  <% buddy = @booking.safety_buddies.find_by(user: current_user) %>
+  <section class="section">
+    <h2 class="section-label">Safety</h2>
+    <div class="stack">
+
+      <% if buddy %>
+        <div class="card">
+          <p><strong>Your safety buddy:</strong> <%= buddy.name %> <span class="meta">· <%= buddy.contact %></span></p>
+          <p class="hint" style="margin: 8px 0 12px;">
+            Send them this private link. It shows who you're shooting with, when and where, and whether you've checked in.
+          </p>
+          <input type="text" readonly value="<%= safety_check_url(buddy.token) %>" aria-label="Private safety link">
+          <div class="actions" style="margin-top: 12px;">
+            <%= link_to "Text it to them",
+                  "sms:?&body=#{ERB::Util.url_encode("My safety check-in link for my photo shoot: #{safety_check_url(buddy.token)}")}",
+                  class: "btn btn--ghost btn--small" %>
+            <% if buddy.checked_in? %>
+              <span class="badge badge--brass">Checked in <%= buddy.checked_in_at.in_time_zone(@booking.time_zone).strftime("%-l:%M %p") %></span>
+            <% else %>
+              <%= button_to "I'm safe: check in", check_in_booking_safety_buddy_path(@booking), class: "btn btn--small" %>
+            <% end %>
+            <%= button_to "Remove", booking_safety_buddy_path(@booking), method: :delete,
+                  class: "btn btn--ghost btn--small",
+                  form: { data: { turbo_confirm: "Remove your safety buddy? Their link will stop working." } } %>
+          </div>
+        </div>
+      <% elsif @booking.safety_buddy_window_open? %>
+        <p class="muted">
+          Want someone to know where you'll be?
+          <%= link_to "Add a safety buddy", new_booking_safety_buddy_path(@booking) %>.
+          It's optional, and they don't need a Chiaro account.
+        </p>
+      <% end %>
+
+      <% if @booking.safety_buddies.where.not(user: current_user).exists? %>
+        <p class="hint">The other person has a safety contact for this session.</p>
+      <% end %>
+
+      <% if policy(@booking).update_chaperone? %>
+        <%= form_with url: chaperone_booking_path(@booking), method: :patch, class: "card form" do |f| %>
+          <label class="check-chip" style="align-self: flex-start;">
+            <%= f.check_box :chaperone, checked: @booking.chaperone? %>
+            I'm bringing a chaperone
+          </label>
+          <div class="field">
+            <%= f.label :chaperone_name, "Their name (optional)" %>
+            <%= f.text_field :chaperone_name, value: @booking.chaperone_name %>
+          </div>
+          <%= f.submit "Save", class: "btn btn--small", style: "align-self: flex-start;" %>
+        <% end %>
+      <% end %>
+
+      <% if @booking.chaperone? %>
+        <div class="actions">
+          <span><strong>Chaperone attending</strong><%= ": #{@booking.chaperone_name}" if @booking.chaperone_name.present? %></span>
+          <% if @booking.chaperone_acknowledged_at %>
+            <span class="badge badge--brass">Acknowledged</span>
+          <% elsif policy(@booking).acknowledge_chaperone? %>
+            <%= button_to "Acknowledge", acknowledge_chaperone_booking_path(@booking), class: "btn btn--small" %>
+          <% else %>
+            <span class="hint">Waiting for the photographer to acknowledge.</span>
+          <% end %>
+        </div>
+      <% end %>
+
+    </div>
+  </section>
+<% end %>

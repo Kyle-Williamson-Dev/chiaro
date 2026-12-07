@@ -9,8 +9,14 @@ class Booking < ApplicationRecord
   belongs_to :cancelled_by, class_name: "User", optional: true
   validates :requester, presence: true, on: :create
   validate :parties_have_correct_roles
+    # Required when someone requests a session, not on older records.
+  validates :starts_at, :ends_at, :location, presence: true, on: :request
+  validate :ends_after_it_starts, on: :request
+  validate :starts_in_the_future, on: :request
+  validate :time_zone_is_real, on: :request
   has_many :feedbacks, dependent: :destroy
   has_many :safety_reports, dependent: :destroy
+  has_many :safety_buddies, dependent: :destroy
 
   enum :status, {
     requested: 0,
@@ -100,7 +106,39 @@ class Booking < ApplicationRecord
     created_at + REQUEST_EXPIRES_AFTER
   end
 
+  def local_starts_at
+    starts_at&.in_time_zone(time_zone)
+  end
+
+  def local_ends_at
+    ends_at&.in_time_zone(time_zone)
+  end
+
+  def when_label
+    return unless starts_at && ends_at
+    "#{local_starts_at.strftime('%A, %B %-d · %-l:%M %p')} – #{local_ends_at.strftime('%-l:%M %p %Z')}"
+  end
+
+    # Buddies can be added from the time a booking has a date until a day after it ends.
+  def safety_buddy_window_open?
+    starts_at.present? && !cancelled? && ends_at > SafetyBuddy::LINK_LASTS.ago
+  end
+
   private
+
+  def ends_after_it_starts
+    if starts_at && ends_at && ends_at <= starts_at
+      errors.add(:ends_at, "must be after the start time")
+    end
+  end
+
+  def starts_in_the_future
+    errors.add(:starts_at, "must be in the future") if starts_at && starts_at <= Time.current
+  end
+
+  def time_zone_is_real
+    errors.add(:time_zone, "isn't a recognized time zone") unless ActiveSupport::TimeZone[time_zone.to_s]
+  end
 
   def parties_have_correct_roles
     if model && !model.model_role?
@@ -110,4 +148,5 @@ class Booking < ApplicationRecord
       errors.add(:photographer, "must be a photographer")
     end
   end
+  
 end

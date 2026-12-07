@@ -1,0 +1,49 @@
+<% content_for :title, "Add a safety buddy" %>
+<% other = @booking.model == current_user ? @booking.photographer : @booking.model %>
+
+<div class="narrow">
+  <header class="page-header">
+    <div>
+      <p class="kicker">Safety · optional</p>
+      <h1 class="page-title">Add a <em>safety buddy</em></h1>
+      <p class="lede">
+        Someone you trust gets a private link showing who you're shooting with, when and where,
+        and whether you've checked in. They don't need a Chiaro account.
+      </p>
+    </div>
+  </header>
+
+  <%= form_with model: @buddy, url: booking_safety_buddy_path(@booking), local: true, class: "form" do |f| %>
+    <% if @buddy.errors.any? %>
+      <div class="errors" role="alert">
+        <strong><%= pluralize(@buddy.errors.count, "thing") %> to fix</strong>
+        <ul>
+          <% @buddy.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="field">
+      <%= f.label :name, "Their name" %>
+      <%= f.text_field :name, maxlength: 80 %>
+    </div>
+
+    <div class="field">
+      <%= f.label :contact, "Their phone number or email" %>
+      <%= f.text_field :contact, maxlength: 120 %>
+      <span class="hint">Only you can see this. <%= other.display_name %> never will.</span>
+    </div>
+
+    <label class="check-chip" style="align-self: flex-start;">
+      <%= f.check_box :consent %>
+      They've agreed to have this information shared for my safety.
+    </label>
+
+    <div class="actions">
+      <%= f.submit "Add safety buddy", class: "btn" %>
+      <%= link_to "Cancel", booking_path(@booking), class: "btn btn--ghost" %>
+    </div>
+  <% end %>
+</div>

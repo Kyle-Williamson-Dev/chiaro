@@ -13,6 +13,12 @@
   </header>
 
   <dl class="details card">
+    <% if @booking.starts_at %>
+      <dt>When</dt>
+      <dd><%= @booking.when_label %></dd>
+      <dt>Where</dt>
+      <dd><%= @booking.location %></dd>
+    <% end %>
     <dt>Model</dt>
     <dd><%= link_to @booking.model.profile.display_name, profile_path(@booking.model.profile) %></dd>
     <dt>Photographer</dt>
@@ -54,6 +60,7 @@
       <p class="small" style="margin-top: 20px;">
         <%= link_to "Report a safety concern", new_booking_safety_report_path(@booking) %>
       </p>
+      <%= render "bookings/safety" %>
     <% end %>
 
   <% if @booking.may_cancel? && policy(@booking).cancel? %>
