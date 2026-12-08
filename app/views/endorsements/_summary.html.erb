@@ -1,0 +1,12 @@
+<%# locals: member (the user whose profile this is) %>
+<% tally = Endorsements.tally(member) %>
+<% if tally.any? %>
+  <section class="section">
+    <h2 class="section-label">Endorsed for</h2>
+    <ul class="boundary-list">
+      <% tally.each do |label, count| %>
+        <li><%= label %> · <%= count %></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

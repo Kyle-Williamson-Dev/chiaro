@@ -35,6 +35,20 @@
       <span class="hint">At least 10 characters. Honest beats polite.</span>
     </div>
 
+    <fieldset class="field" style="border: 0; padding: 0; margin: 0;">
+      <legend>Anything stand out? <span class="hint">(optional)</span></legend>
+      <%= hidden_field_tag "feedback[endorsements][]", "", id: nil %>
+      <div class="tags" style="margin-top: 8px;">
+        <% Endorsements.for(other).each do |key, label| %>
+          <label class="check-chip">
+            <%= check_box_tag "feedback[endorsements][]", key, @feedback.endorsements.include?(key), id: "endorse_#{key}" %>
+            <%= label %>
+          </label>
+        <% end %>
+      </div>
+      <span class="hint">These show on <%= other.display_name %>'s profile once two or more people have picked the same one.</span>
+    </fieldset>
+
     <div class="field">
       <%= f.label :credited_name, "Credit them as (optional)" %>
       <%= f.text_field :credited_name, placeholder: other.display_name %>

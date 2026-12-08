@@ -28,6 +28,7 @@
   <div class="prose"><%= simple_format @profile.bio %></div>
 <% end %>
 
+<%= render "endorsements/summary", member: user %>
 <%= render "boundaries/summary", member: user %>
 
 <% if @profile.shoot_types.any? %>
