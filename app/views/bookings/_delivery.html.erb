@@ -1,0 +1,68 @@
+<% if @booking.delivery_open? %>
+  <% mine = @booking.photographer == current_user %>
+  <section class="section">
+    <h2 class="section-label">Photo delivery</h2>
+
+    <% if @booking.delivered? %>
+      <div class="card">
+        <p class="actions">
+          <strong>Delivered <%= @booking.local_delivered_on.to_fs(:long) %></strong>
+          <% if @booking.delivery_due_on %>
+            <% if @booking.delivered_on_time? %>
+              <span class="badge badge--brass">On time</span>
+            <% else %>
+              <span class="badge badge--alert"><%= pluralize(@booking.days_late, "day") %> late</span>
+            <% end %>
+          <% end %>
+        </p>
+        <p style="margin-top: 12px;">
+          <%= link_to "Open the gallery", @booking.gallery_url, class: "btn", target: "_blank", rel: "noopener noreferrer" %>
+        </p>
+
+        <% if mine %>
+          <details style="margin-top: 16px;">
+            <summary>Change the gallery link</summary>
+            <%= form_with url: deliver_booking_path(@booking), method: :post, class: "form", style: "margin-top: 12px;" do |f| %>
+              <%= f.url_field :gallery_url, value: @booking.gallery_url, required: true %>
+              <%= f.submit "Update link", class: "btn btn--small", style: "align-self: flex-start;" %>
+            <% end %>
+          </details>
+        <% end %>
+      </div>
+
+    <% else %>
+      <% if @booking.delivery_due_on %>
+        <% if @booking.delivery_overdue? %>
+          <p class="flash flash--alert">Photos were due <%= @booking.delivery_due_on.to_fs(:long) %>.</p>
+        <% else %>
+          <p class="muted">Photos due by <%= @booking.delivery_due_on.to_fs(:long) %>.</p>
+        <% end %>
+      <% else %>
+        <p class="muted">No delivery date set yet.</p>
+      <% end %>
+
+      <% if policy(@booking).deliver? %>
+        <%= form_with url: deliver_booking_path(@booking), method: :post, class: "card form", style: "margin-top: 16px;" do |f| %>
+          <div class="field">
+            <%= f.label :gallery_url, "Gallery link" %>
+            <%= f.url_field :gallery_url, placeholder: "https://", required: true %>
+            <span class="hint">Pixieset, Google Drive, Dropbox, anywhere. Only <%= @booking.model.display_name %> will see it.</span>
+          </div>
+          <%= f.submit "Mark photos delivered", class: "btn", style: "align-self: flex-start;" %>
+        <% end %>
+      <% elsif mine %>
+        <p class="hint">You can mark photos delivered once the session has started.</p>
+      <% end %>
+
+      <% if policy(@booking).update_delivery? %>
+        <details style="margin-top: 16px;">
+          <summary>Change the due date</summary>
+          <%= form_with url: delivery_date_booking_path(@booking), method: :patch, class: "actions", style: "margin-top: 12px;" do |f| %>
+            <%= f.date_field :delivery_due_on, value: @booking.delivery_due_on %>
+            <%= f.submit "Save date", class: "btn btn--small" %>
+          <% end %>
+        </details>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>

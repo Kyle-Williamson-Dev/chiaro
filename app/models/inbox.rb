@@ -15,6 +15,26 @@ class Inbox
            .includes(model: :profile, photographer: :profile)
   end
 
+  def chaperones_to_acknowledge
+    Booking.where(photographer: @user, chaperone: true, chaperone_acknowledged_at: nil,
+                  status: [:requested, :confirmed]).includes(model: :profile)
+  end
+
+  # Photographer: photos due within a few days, or already late.
+  def deliveries_due
+    Booking.where(photographer: @user, status: Booking::DELIVERY_STATUSES, delivered_at: nil)
+           .where("delivery_due_on <= ?", Date.current + Booking::DELIVERY_HEADS_UP)
+           .order(:delivery_due_on)
+           .includes(model: :profile)
+  end
+
+  # Model: photos delivered that she hasn't opened yet.
+  def photos_delivered
+    Booking.where(model: @user, delivery_seen_at: nil)
+           .where.not(delivered_at: nil)
+           .includes(photographer: :profile)
+  end
+
   def bookings_owing_feedback
     @user.bookings_awaiting_feedback.includes(model: :profile, photographer: :profile)
   end
@@ -36,17 +56,13 @@ class Inbox
   end
 
   def count
-    @count ||= [connection_requests, booking_requests, chaperones_to_acknowledge, bookings_owing_feedback,
-            workshop_spots_owing_feedback, workshops_to_complete,
-            pending_applications, pending_reports].sum(&:count)
+    @count ||= [connection_requests, booking_requests, chaperones_to_acknowledge,
+                deliveries_due, photos_delivered,
+                bookings_owing_feedback, workshop_spots_owing_feedback, workshops_to_complete,
+                pending_applications, pending_reports].sum(&:count)
   end
 
   def empty?
     count.zero?
-  end
-
-  def chaperones_to_acknowledge
-    Booking.where(photographer: @user, chaperone: true, chaperone_acknowledged_at: nil,
-                  status: [:requested, :confirmed]).includes(model: :profile)
   end
 end

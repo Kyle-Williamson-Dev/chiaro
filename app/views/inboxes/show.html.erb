@@ -22,7 +22,11 @@
             <p class="meta"><%= c.requester.role.humanize %> · asked <%= time_ago_in_words(c.created_at) %> ago</p>
           </div>
           <div class="actions">
-            <%= button_to "Accept", accept_connection_path(c), class: "btn btn--small" %>
+            <% if current_user.photographer_role? && c.requester.model_role? %>
+              <%= link_to "Read boundaries & accept", profile_path(c.requester.profile, anchor: "boundaries"), class: "btn btn--small" %>
+            <% else %>
+              <%= button_to "Accept", accept_connection_path(c), class: "btn btn--small" %>
+            <% end %>
             <%= button_to "Decline", decline_connection_path(c), class: "btn btn--ghost btn--small" %>
           </div>
         </div>
@@ -54,6 +58,41 @@
         <li class="list-row">
           <span><%= b.model.display_name %> is bringing a chaperone</span>
           <%= link_to "Review", booking_path(b), class: "btn btn--small" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if inbox.deliveries_due.any? %>
+  <section class="section">
+    <h2 class="section-label">Photos to deliver</h2>
+    <ul class="list-plain">
+      <% inbox.deliveries_due.each do |b| %>
+        <li class="list-row">
+          <span>
+            <%= b.model.display_name %> ·
+            <% if b.delivery_overdue? %>
+              <strong>was due <%= b.delivery_due_on.to_fs(:long) %></strong>
+            <% else %>
+              due <%= b.delivery_due_on.to_fs(:long) %>
+            <% end %>
+          </span>
+          <%= link_to "Deliver", booking_path(b), class: "btn btn--small" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if inbox.photos_delivered.any? %>
+  <section class="section">
+    <h2 class="section-label">Photos delivered</h2>
+    <ul class="list-plain">
+      <% inbox.photos_delivered.each do |b| %>
+        <li class="list-row">
+          <span><%= b.photographer.display_name %> delivered your photos</span>
+          <%= link_to "View", booking_path(b), class: "btn btn--small" %>
         </li>
       <% end %>
     </ul>

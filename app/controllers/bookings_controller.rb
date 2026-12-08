@@ -14,6 +14,7 @@ class BookingsController < ApplicationController
   def show
     @booking = Booking.find(params[:id])
     authorize @booking
+    mark_delivery_seen
   end
 
   def new
@@ -40,8 +41,7 @@ class BookingsController < ApplicationController
     end
 
     assign_schedule(@booking)
-
-      @booking.planned = Boundaries.clean(params.dig(:booking, :planned))
+    @booking.planned = Boundaries.clean(params.dig(:booking, :planned))
 
     if @booking.save(context: [:create, :request])
       redirect_to @booking, notice: "Booking requested."
@@ -56,7 +56,7 @@ class BookingsController < ApplicationController
     @booking = Booking.find(params[:id])
     authorize @booking
     @booking.confirm!
-    redirect_to @booking, notice: "Booking confirmed."
+    redirect_to @booking, notice: "Booking confirmed. Photos are due by #{@booking.delivery_due_on.to_fs(:long)}."
   end
 
   def complete
@@ -96,6 +96,33 @@ class BookingsController < ApplicationController
     authorize @booking, :update_plan?
     @booking.update!(planned: Boundaries.clean(params.dig(:booking, :planned)))
     redirect_to @booking, notice: "Shoot plan updated."
+  end
+
+  # Photographer marks photos delivered, or updates the gallery link afterward.
+  def deliver
+    @booking = Booking.find(params[:id])
+    authorize @booking
+    url = params[:gallery_url].to_s.strip
+
+    unless url.match?(%r{\Ahttps?://\S+\z})
+      return redirect_to @booking, alert: "Paste the full gallery link, starting with https://"
+    end
+
+    @booking.update!(gallery_url: url, delivered_at: @booking.delivered_at || Time.current, delivery_seen_at: nil)
+    redirect_to @booking, notice: "Photos marked delivered. #{@booking.model.display_name} can see the gallery link."
+  end
+
+  def delivery_date
+    @booking = Booking.find(params[:id])
+    authorize @booking, :update_delivery?
+    date = (Date.iso8601(params[:delivery_due_on].to_s) rescue nil)
+
+    if date.nil? || date < Time.current.in_time_zone(@booking.time_zone).to_date
+      redirect_to @booking, alert: "Pick a delivery date that's today or later."
+    else
+      @booking.update!(delivery_due_on: date)
+      redirect_to @booking, notice: "Delivery date set to #{date.to_fs(:long)}."
+    end
   end
 
   private
@@ -139,5 +166,12 @@ class BookingsController < ApplicationController
     return if booking.outside_boundaries.empty?
 
     redirect_to booking, alert: "Part of this shoot plan is outside the model's boundaries. Change the plan before confirming."
+  end
+
+  # Clears the "photos delivered" inbox item once the model has opened the booking.
+  def mark_delivery_seen
+    if @booking.model == current_user && @booking.delivered? && @booking.delivery_seen_at.nil?
+      @booking.update_column(:delivery_seen_at, Time.current)
+    end
   end
 end

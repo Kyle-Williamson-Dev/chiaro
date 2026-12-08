@@ -29,6 +29,8 @@ Rails.application.routes.draw do
       patch :chaperone
       post :acknowledge_chaperone
       patch :plan
+      post :deliver
+      patch :delivery_date
     end
     resource :safety_buddy, only: [:new, :create, :destroy] do
       post :check_in

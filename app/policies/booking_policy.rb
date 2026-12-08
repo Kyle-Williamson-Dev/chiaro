@@ -43,6 +43,14 @@ class BookingPolicy < ApplicationPolicy
     (record.model == user || record.photographer == user) && record.requested?
   end
 
+  def deliver?
+    record.photographer == user && record.delivery_open? && record.session_started?
+  end
+
+  def update_delivery?
+    record.photographer == user && record.delivery_open? && !record.delivered?
+  end
+
   private
 
   def party?

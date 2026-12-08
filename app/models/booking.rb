@@ -2,6 +2,9 @@ class Booking < ApplicationRecord
   include AASM
 
   REQUEST_EXPIRES_AFTER = 7.days
+  DELIVERY_WINDOW       = 3.weeks # default time from the shoot to delivered photos
+  DELIVERY_HEADS_UP     = 3.days  # when the photographer's inbox starts reminding him
+  DELIVERY_STATUSES     = %w[confirmed feedback_pending credited disputed].freeze
 
   belongs_to :model, class_name: "User"
   belongs_to :photographer, class_name: "User"
@@ -9,7 +12,7 @@ class Booking < ApplicationRecord
   belongs_to :cancelled_by, class_name: "User", optional: true
   validates :requester, presence: true, on: :create
   validate :parties_have_correct_roles
-    # Required when someone requests a session, not on older records.
+  # Required when someone requests a session, not on older records.
   validates :starts_at, :ends_at, :location, presence: true, on: :request
   validate :ends_after_it_starts, on: :request
   validate :starts_in_the_future, on: :request
@@ -18,6 +21,7 @@ class Booking < ApplicationRecord
   has_many :safety_reports, dependent: :destroy
   has_many :safety_buddies, dependent: :destroy
   before_save :lock_boundaries, if: -> { will_save_change_to_status?(to: "confirmed") }
+  before_save :set_delivery_due_on, if: -> { will_save_change_to_status?(to: "confirmed") }
 
   enum :status, {
     requested: 0,
@@ -93,7 +97,7 @@ class Booking < ApplicationRecord
     cancel!
   end
 
-    # Cancelled by the system after nobody answered the request.
+  # Cancelled by the system after nobody answered the request.
   def expire!
     assign_attributes(cancelled_by: nil, cancel_reason: :no_response, cancelled_at: Time.current)
     cancel!
@@ -120,7 +124,7 @@ class Booking < ApplicationRecord
     "#{local_starts_at.strftime('%A, %B %-d · %-l:%M %p')} – #{local_ends_at.strftime('%-l:%M %p %Z')}"
   end
 
-    # Each planned item paired with the model's answer. Once confirmed, this uses the locked copy.
+  # Each planned item paired with the model's answer. Once confirmed, this uses the locked copy.
   def boundary_check
     answers = agreed_boundaries || planned.index_with { |key| model.boundary_for(key) }
     planned.map { |key| [key, answers[key] || "no"] }
@@ -134,9 +138,40 @@ class Booking < ApplicationRecord
     boundary_check.select { |_, level| level == "ask" }.map(&:first)
   end
 
-    # Buddies can be added from the time a booking has a date until a day after it ends.
+  # Buddies can be added from the time a booking has a date until a day after it ends.
   def safety_buddy_window_open?
     starts_at.present? && !cancelled? && ends_at > SafetyBuddy::LINK_LASTS.ago
+  end
+
+  # Photo delivery
+
+  def delivery_open?
+    DELIVERY_STATUSES.include?(status)
+  end
+
+  def session_started?
+    starts_at.nil? || starts_at <= Time.current
+  end
+
+  def delivered?
+    delivered_at.present?
+  end
+
+  def local_delivered_on
+    delivered_at&.in_time_zone(time_zone)&.to_date
+  end
+
+  def delivered_on_time?
+    delivered? && delivery_due_on.present? && local_delivered_on <= delivery_due_on
+  end
+
+  def days_late
+    return 0 unless delivered? && delivery_due_on
+    [(local_delivered_on - delivery_due_on).to_i, 0].max
+  end
+
+  def delivery_overdue?
+    !delivered? && delivery_due_on.present? && Time.current.in_time_zone(time_zone).to_date > delivery_due_on
   end
 
   private
@@ -168,5 +203,9 @@ class Booking < ApplicationRecord
     self.planned = Boundaries.clean(planned)
     self.agreed_boundaries = planned.index_with { |key| model.boundary_for(key) }
   end
-  
+
+  def set_delivery_due_on
+    shoot_day = (ends_at || Time.current).in_time_zone(time_zone).to_date
+    self.delivery_due_on ||= shoot_day + DELIVERY_WINDOW
+  end
 end
