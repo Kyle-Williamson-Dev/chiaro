@@ -125,6 +125,13 @@ class BookingsController < ApplicationController
     end
   end
 
+  def rate_delivery
+    @booking = Booking.find(params[:id])
+    authorize @booking
+    @booking.update!(model_on_time: params[:on_time] == "1")
+    redirect_to @booking, notice: "Thanks. Your answer is saved on the booking."
+  end
+
   private
 
   def require_feedback_first

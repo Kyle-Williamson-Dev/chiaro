@@ -31,6 +31,7 @@ Rails.application.routes.draw do
       patch :plan
       post :deliver
       patch :delivery_date
+      post :rate_delivery
     end
     resource :safety_buddy, only: [:new, :create, :destroy] do
       post :check_in

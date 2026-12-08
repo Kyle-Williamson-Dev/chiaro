@@ -13,21 +13,41 @@ RSpec.describe "Photo delivery", type: :request do
     booking.update_columns(starts_at: 2.days.ago, ends_at: 2.days.ago + 3.hours)
   end
 
+  def deliver
+    sign_in photographer
+    post deliver_booking_path(booking), params: { gallery_url: "https://example.com/gallery" }
+  end
+
   it "sets the due date three weeks after the shoot when confirmed" do
     expect(booking.delivery_due_on).to eq(booking.local_ends_at.to_date + 3.weeks)
   end
 
-  it "lets the photographer deliver with a gallery link, and tells the model" do
+  it "lets the photographer deliver with a gallery link, and asks the model if it was on time" do
     shoot_happened
-    sign_in photographer
-    post deliver_booking_path(booking), params: { gallery_url: "https://example.com/gallery" }
+    deliver
     expect(booking.reload).to be_delivered
     expect(Inbox.new(model).photos_delivered).to include(booking)
 
     sign_in model
     get booking_path(booking)
     expect(response.body).to include("https://example.com/gallery")
+    expect(response.body).to include("Did you get your photos on time?")
+
+    post rate_delivery_booking_path(booking), params: { on_time: "1" }
+    expect(booking.reload.model_on_time).to be true
     expect(Inbox.new(model).photos_delivered).not_to include(booking)
+  end
+
+  it "only lets the model answer, and only once" do
+    shoot_happened
+    deliver
+    post rate_delivery_booking_path(booking), params: { on_time: "0" }
+    expect(booking.reload.model_on_time).to be_nil
+
+    sign_in model
+    post rate_delivery_booking_path(booking), params: { on_time: "0" }
+    post rate_delivery_booking_path(booking), params: { on_time: "1" }
+    expect(booking.reload.model_on_time).to be false
   end
 
   it "only accepts web links" do

@@ -28,9 +28,9 @@ class Inbox
            .includes(model: :profile)
   end
 
-  # Model: photos delivered that she hasn't opened yet.
+  # Model: photos delivered that she hasn't said were on time or not yet.
   def photos_delivered
-    Booking.where(model: @user, delivery_seen_at: nil)
+    Booking.where(model: @user, model_on_time: nil)
            .where.not(delivered_at: nil)
            .includes(photographer: :profile)
   end

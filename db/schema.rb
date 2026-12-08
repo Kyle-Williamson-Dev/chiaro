@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_212611) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_213907) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -66,6 +66,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_212611) do
     t.datetime "delivered_at"
     t.string "gallery_url"
     t.datetime "delivery_seen_at"
+    t.boolean "model_on_time"
     t.index ["cancelled_by_id"], name: "index_bookings_on_cancelled_by_id"
     t.index ["model_id"], name: "index_bookings_on_model_id"
     t.index ["photographer_id"], name: "index_bookings_on_photographer_id"

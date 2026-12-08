@@ -9,15 +9,34 @@
           <strong>Delivered <%= @booking.local_delivered_on.to_fs(:long) %></strong>
           <% if @booking.delivery_due_on %>
             <% if @booking.delivered_on_time? %>
-              <span class="badge badge--brass">On time</span>
+              <span class="badge badge--brass">Before the due date</span>
             <% else %>
-              <span class="badge badge--alert"><%= pluralize(@booking.days_late, "day") %> late</span>
+              <span class="badge badge--alert"><%= pluralize(@booking.days_late, "day") %> after the due date</span>
             <% end %>
           <% end %>
         </p>
         <p style="margin-top: 12px;">
           <%= link_to "Open the gallery", @booking.gallery_url, class: "btn", target: "_blank", rel: "noopener noreferrer" %>
         </p>
+
+        <% if @booking.model_on_time.nil? %>
+          <% if policy(@booking).rate_delivery? %>
+            <div style="margin-top: 20px;">
+              <p><strong>Did you get your photos on time?</strong></p>
+              <div class="actions" style="margin-top: 10px;">
+                <%= button_to "Yes", rate_delivery_booking_path(@booking), params: { on_time: "1" }, class: "btn btn--small" %>
+                <%= button_to "No", rate_delivery_booking_path(@booking), params: { on_time: "0" }, class: "btn btn--ghost btn--small" %>
+              </div>
+            </div>
+          <% else %>
+            <p class="hint" style="margin-top: 16px;">Waiting for <%= @booking.model.display_name %> to say whether they arrived on time.</p>
+          <% end %>
+        <% else %>
+          <p style="margin-top: 16px;">
+            <%= @booking.model.display_name %> says the photos arrived
+            <strong><%= @booking.model_on_time ? "on time" : "late" %></strong>.
+          </p>
+        <% end %>
 
         <% if mine %>
           <details style="margin-top: 16px;">

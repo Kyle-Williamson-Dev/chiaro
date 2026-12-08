@@ -91,8 +91,8 @@
     <ul class="list-plain">
       <% inbox.photos_delivered.each do |b| %>
         <li class="list-row">
-          <span><%= b.photographer.display_name %> delivered your photos</span>
-          <%= link_to "View", booking_path(b), class: "btn btn--small" %>
+          <span><%= b.photographer.display_name %> delivered your photos. Were they on time?</span>
+          <%= link_to "Answer", booking_path(b), class: "btn btn--small" %>
         </li>
       <% end %>
     </ul>

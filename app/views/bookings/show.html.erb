@@ -94,7 +94,10 @@
             <p class="meta" style="margin-bottom: 10px;">
               <%= link_to fb.author.profile.display_name, profile_path(fb.author.profile) %> · <%= fb.rating %>/5
             </p>
-            <div class="quote"><%= simple_format fb.comment %></div>
+          <div class="quote"><%= simple_format fb.comment %></div>
+            <% if fb.author_id == @booking.model_id && !@booking.model_on_time.nil? %>
+              <p class="meta" style="margin-top: 10px;">Delivered photos on time: <%= @booking.model_on_time ? "Yes" : "No" %></p>
+            <% end %>
           </div>
         <% end %>
       </div>

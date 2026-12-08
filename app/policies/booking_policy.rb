@@ -51,6 +51,10 @@ class BookingPolicy < ApplicationPolicy
     record.photographer == user && record.delivery_open? && !record.delivered?
   end
 
+  def rate_delivery?
+    record.model == user && record.delivered? && record.model_on_time.nil?
+  end
+
   private
 
   def party?
