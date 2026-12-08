@@ -1,18 +1,40 @@
 <% other = @profile.user %>
 <% connection = current_user.connection_with(other) %>
 <% opposite_roles = [current_user.role, other.role].sort == %w[model photographer] %>
+<% pledge = current_user.photographer_role? && other.model_role? %>
 
 <% if opposite_roles %>
   <div class="actions">
     <% if connection.nil? %>
-      <%= button_to "Connect", connections_path(user_id: other.id), class: "btn" %>
+      <% if pledge %>
+        <%= form_with url: connections_path, method: :post, class: "pledge" do |f| %>
+          <%= hidden_field_tag :user_id, other.id %>
+          <label class="check-chip">
+            <%= check_box_tag :pledge, "1", false, required: true %>
+            I've read <%= link_to "#{other.display_name}'s boundaries", "#boundaries" %> and will respect them.
+          </label>
+          <%= f.submit "Connect", class: "btn" %>
+        <% end %>
+      <% else %>
+        <%= button_to "Connect", connections_path(user_id: other.id), class: "btn" %>
+      <% end %>
 
     <% elsif connection.pending? && connection.requester == current_user %>
       <span class="badge badge--quiet">Request sent</span>
       <%= button_to "Withdraw", connection_path(connection), method: :delete, class: "btn btn--ghost btn--small" %>
 
     <% elsif connection.pending? %>
-      <%= button_to "Accept", accept_connection_path(connection), class: "btn" %>
+      <% if pledge %>
+        <%= form_with url: accept_connection_path(connection), method: :post, class: "pledge" do |f| %>
+          <label class="check-chip">
+            <%= check_box_tag :pledge, "1", false, required: true %>
+            I've read <%= link_to "#{other.display_name}'s boundaries", "#boundaries" %> and will respect them.
+          </label>
+          <%= f.submit "Accept", class: "btn" %>
+        <% end %>
+      <% else %>
+        <%= button_to "Accept", accept_connection_path(connection), class: "btn" %>
+      <% end %>
       <%= button_to "Decline", decline_connection_path(connection), class: "btn btn--ghost" %>
 
     <% elsif connection.accepted? %>
@@ -22,4 +44,8 @@
             form: { data: { turbo_confirm: "Remove your connection with #{other.display_name}?" } } %>
     <% end %>
   </div>
+
+  <% if connection&.accepted? && connection.boundaries_pledged_at %>
+    <p class="meta" style="margin-top: 8px;">Boundaries pledged · <%= connection.boundaries_pledged_at.to_date.to_fs(:long) %></p>
+  <% end %>
 <% end %>

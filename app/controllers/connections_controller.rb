@@ -14,6 +14,11 @@ class ConnectionsController < ApplicationController
     @connection = current_user.sent_connections.new(recipient: other)
     authorize @connection
 
+    if pledge_required?(other)
+      return send_to_pledge(other) unless pledged?
+      @connection.boundaries_pledged_at = Time.current
+    end
+
     if @connection.save
       redirect_to profile_path(other.profile), notice: "Connection request sent to #{other.display_name}."
     else
@@ -23,9 +28,16 @@ class ConnectionsController < ApplicationController
 
   def accept
     authorize @connection
+    other = @connection.requester
+
+    if pledge_required?(other)
+      return send_to_pledge(other) unless pledged?
+      @connection.update!(boundaries_pledged_at: Time.current)
+    end
+
     @connection.accept!
     redirect_back fallback_location: connections_path,
-      notice: "You're now connected with #{@connection.requester.display_name}."
+      notice: "You're now connected with #{other.display_name}."
   end
 
   def decline
@@ -46,5 +58,19 @@ class ConnectionsController < ApplicationController
 
   def set_connection
     @connection = Connection.find(params[:id])
+  end
+
+  # A photographer pledges to respect a model's boundaries before connecting, whoever asked first.
+  def pledge_required?(other)
+    current_user.photographer_role? && other.model_role?
+  end
+
+  def pledged?
+    params[:pledge] == "1"
+  end
+
+  def send_to_pledge(model)
+    redirect_to profile_path(model.profile, anchor: "boundaries"),
+      alert: "Read #{model.display_name}'s boundaries and tick the pledge to connect."
   end
 end

@@ -577,3 +577,8 @@ html { background: var(--ink); }
   font-size: 0.85rem; padding: 3px 12px; border-radius: 999px;
   border: 1px solid rgba(127, 127, 127, 0.3);
 }
+
+/* Boundaries pledge on connect */
+.pledge { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; max-width: 340px; }
+.pledge .check-chip { font-size: 0.85rem; text-align: left; }
+@media (max-width: 640px) { .pledge { align-items: flex-start; } }

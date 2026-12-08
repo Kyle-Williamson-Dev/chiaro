@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_194028) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_212020) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -75,6 +75,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_194028) do
     t.datetime "responded_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "boundaries_pledged_at"
     t.index "LEAST(requester_id, recipient_id), GREATEST(requester_id, recipient_id)", name: "index_connections_on_pair", unique: true
     t.index ["recipient_id"], name: "index_connections_on_recipient_id"
     t.index ["requester_id"], name: "index_connections_on_requester_id"
