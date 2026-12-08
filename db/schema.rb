@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_215101) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_224047) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -120,6 +120,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_215101) do
     t.string "shoot_types", default: [], array: true
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "metro"
+    t.index ["metro"], name: "index_profiles_on_metro"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
@@ -157,6 +159,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_215101) do
     t.check_constraint "num_nonnulls(booking_id, workshop_spot_id) = 1", name: "safety_report_has_one_subject"
   end
 
+  create_table "trips", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "metro", null: false
+    t.date "starts_on", null: false
+    t.date "ends_on", null: false
+    t.string "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["metro", "ends_on"], name: "index_trips_on_metro_and_ends_on"
+    t.index ["user_id"], name: "index_trips_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.integer "role", default: 0, null: false
     t.string "city"
@@ -175,6 +189,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_215101) do
     t.datetime "feedback_commitment_at"
     t.jsonb "boundaries", default: {}, null: false
     t.datetime "boundaries_updated_at"
+    t.datetime "trips_seen_at"
     t.index ["approval_status"], name: "index_users_on_approval_status"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
@@ -242,6 +257,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_215101) do
   add_foreign_key "safety_reports", "bookings"
   add_foreign_key "safety_reports", "users", column: "reporter_id"
   add_foreign_key "safety_reports", "workshop_spots"
+  add_foreign_key "trips", "users"
   add_foreign_key "workshop_feedbacks", "users", column: "author_id"
   add_foreign_key "workshop_feedbacks", "workshop_spots"
   add_foreign_key "workshop_spots", "users", column: "photographer_id"

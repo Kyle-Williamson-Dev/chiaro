@@ -9,6 +9,7 @@ class Profile < ApplicationRecord
 
   validates :display_name, presence: true, length: { maximum: 60 }
   validates :bio, length: { maximum: 1000 }
+  validates :metro, inclusion: { in: Metros::ALL }, allow_blank: true
   validate :shoot_types_are_known
 
   # The whole portfolio: the owner, admins, anyone viewing a photographer,

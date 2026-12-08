@@ -24,6 +24,7 @@ class User < ApplicationRecord
   has_many :workshop_spots, foreign_key: :photographer_id, dependent: :destroy
   has_many :sent_connections, class_name: "Connection", foreign_key: :requester_id, dependent: :destroy
   has_many :received_connections, class_name: "Connection", foreign_key: :recipient_id, dependent: :destroy
+  has_many :trips, dependent: :destroy
 
   def active_for_authentication?
     super && (application_approved? || admin_role?)

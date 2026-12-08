@@ -1,0 +1,53 @@
+<% content_for :title, "Add a trip" %>
+
+<div class="narrow">
+  <header class="page-header">
+    <div>
+      <p class="kicker">Travel dates</p>
+      <h1 class="page-title">Add a <em>trip</em></h1>
+      <p class="lede">
+        Approved <%= current_user.photographer_role? ? "models" : "photographers" %> can see the city and dates.
+        Never post where you're staying.
+      </p>
+    </div>
+  </header>
+
+  <%= form_with model: @trip, url: trips_path, local: true, class: "form" do |f| %>
+    <% if @trip.errors.any? %>
+      <div class="errors" role="alert">
+        <strong><%= pluralize(@trip.errors.count, "thing") %> to fix</strong>
+        <ul>
+          <% @trip.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="field">
+      <%= f.label :metro, "City" %>
+      <%= f.select :metro, Metros::ALL, include_blank: "Where are you headed?" %>
+    </div>
+
+    <div class="field-pair">
+      <div class="field">
+        <%= f.label :starts_on, "Arriving" %>
+        <%= f.date_field :starts_on %>
+      </div>
+      <div class="field">
+        <%= f.label :ends_on, "Leaving" %>
+        <%= f.date_field :ends_on %>
+      </div>
+    </div>
+
+    <div class="field">
+      <%= f.label :note, "Note (optional)" %>
+      <%= f.text_field :note, maxlength: 280, placeholder: "Looking for outdoor and studio work" %>
+    </div>
+
+    <div class="actions">
+      <%= f.submit "Add trip", class: "btn" %>
+      <%= link_to "Cancel", trips_path, class: "btn btn--ghost" %>
+    </div>
+  <% end %>
+</div>

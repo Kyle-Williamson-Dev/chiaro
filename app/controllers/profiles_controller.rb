@@ -49,7 +49,7 @@ class ProfilesController < ApplicationController
   end
 
   def profile_params
-    params.require(:profile).permit(:display_name, :bio, :city, :instagram,
+    params.require(:profile).permit(:display_name, :bio, :city, :metro, :instagram,
                                     :boundaries, :avatar, shoot_types: [])
   end
 end

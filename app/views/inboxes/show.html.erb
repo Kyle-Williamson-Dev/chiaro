@@ -99,6 +99,21 @@
   </section>
 <% end %>
 
+<% if inbox.trips_to_my_city.any? %>
+  <section class="section">
+    <h2 class="section-label">Coming to <%= current_user.profile.metro %></h2>
+    <ul class="list-plain">
+      <% inbox.trips_to_my_city.each do |trip| %>
+        <li class="list-row">
+          <span><%= link_to trip.user.display_name, profile_path(trip.user.profile) %> · <%= trip.user.role.humanize.downcase %></span>
+          <span class="meta"><%= trip.dates_label %></span>
+        </li>
+      <% end %>
+    </ul>
+    <p style="margin-top: 12px;"><%= link_to "See who's coming", trips_path, class: "btn btn--small" %></p>
+  </section>
+<% end %>
+
 <% if inbox.bookings_owing_feedback.any? || inbox.workshop_spots_owing_feedback.any? %>
   <section class="section">
     <h2 class="section-label">Feedback you owe</h2>

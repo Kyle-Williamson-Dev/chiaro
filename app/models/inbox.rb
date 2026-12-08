@@ -35,6 +35,17 @@ class Inbox
            .includes(photographer: :profile)
   end
 
+  # New trips to your nearest city since you last looked at Coming to town.
+  def trips_to_my_city
+    metro = @user.profile&.metro
+    return Trip.none if metro.blank?
+
+    Trip.for_viewer(@user).where(metro: metro)
+        .where("trips.created_at > ?", @user.trips_seen_at || @user.created_at)
+        .order(:starts_on)
+        .includes(user: :profile)
+  end
+
   def bookings_owing_feedback
     @user.bookings_awaiting_feedback.includes(model: :profile, photographer: :profile)
   end
@@ -57,7 +68,7 @@ class Inbox
 
   def count
     @count ||= [connection_requests, booking_requests, chaperones_to_acknowledge,
-                deliveries_due, photos_delivered,
+                deliveries_due, photos_delivered, trips_to_my_city,
                 bookings_owing_feedback, workshop_spots_owing_feedback, workshops_to_complete,
                 pending_applications, pending_reports].sum(&:count)
   end

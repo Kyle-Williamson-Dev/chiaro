@@ -66,6 +66,8 @@ Rails.application.routes.draw do
   end
 
   resource :boundaries, only: [:edit, :update]
+  
+  resources :trips, only: [:index, :new, :create, :destroy]
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 

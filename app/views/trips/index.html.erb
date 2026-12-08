@@ -1,0 +1,63 @@
+<% content_for :title, "Coming to town" %>
+
+<header class="page-header">
+  <div>
+    <p class="kicker">Travel dates</p>
+    <h1 class="page-title">Coming to <em>town</em></h1>
+    <p class="lede">
+      <%= current_user.photographer_role? ? "Models" : "Photographers" %> traveling soon.
+      Connect before they arrive.
+    </p>
+  </div>
+  <%= link_to "Add a trip", new_trip_path, class: "btn" %>
+</header>
+
+<%= form_with url: trips_path, method: :get, class: "actions", style: "margin-bottom: 24px;" do |f| %>
+  <div style="flex: 1; min-width: 220px;">
+    <%= select_tag :metro, options_for_select(Metros::ALL, @metro), include_blank: "All cities", "aria-label": "City" %>
+  </div>
+  <%= submit_tag "Show", class: "btn btn--ghost", name: nil %>
+<% end %>
+
+<% if current_user.profile&.metro.blank? %>
+  <p class="hint" style="margin-bottom: 20px;">
+    Set your nearest city on <%= link_to "your profile", edit_my_profile_path %>
+    to see who's coming your way first, and get a heads-up in your inbox.
+  </p>
+<% end %>
+
+<% if @trips.any? %>
+  <div class="card-list">
+    <% @trips.each do |trip| %>
+      <div class="card actions" style="justify-content: space-between;">
+        <div>
+          <%= link_to trip.user.display_name, profile_path(trip.user.profile), class: "card-title" %>
+          <p class="meta"><%= trip.user.role.humanize %> · <%= trip.metro %> · <%= trip.dates_label %></p>
+          <% if trip.note.present? %>
+            <p class="small" style="margin-top: 8px;"><%= trip.note %></p>
+          <% end %>
+        </div>
+        <%= link_to "View profile", profile_path(trip.user.profile), class: "btn btn--small" %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <p class="empty">No one's posted a trip <%= @metro ? "to #{@metro}" : "yet" %>.</p>
+<% end %>
+
+<section class="section">
+  <h2 class="section-label">Your trips</h2>
+  <% if @my_trips.any? %>
+    <ul class="list-plain">
+      <% @my_trips.each do |trip| %>
+        <li class="list-row">
+          <span><strong><%= trip.metro %></strong> <span class="meta">· <%= trip.dates_label %></span></span>
+          <%= button_to "Remove", trip_path(trip), method: :delete, class: "btn btn--ghost btn--small",
+                form: { data: { turbo_confirm: "Remove your trip to #{trip.metro}?" } } %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="empty">Traveling soon? <%= link_to "Add a trip", new_trip_path %> so people there know you're coming.</p>
+  <% end %>
+</section>

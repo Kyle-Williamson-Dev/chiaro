@@ -43,6 +43,7 @@
                 Inbox<% if inbox.count.positive? %><span class="nav-count"><%= inbox.count %></span><% end %>
               <% end %>
               <%= nav_link "Members", members_path %>
+              <%= nav_link "Coming to town", trips_path %>
               <%= nav_link "Bookings", bookings_path %>
               <%= nav_link "Workshops", workshops_path %>
               <%= nav_link "Connections", connections_path %>

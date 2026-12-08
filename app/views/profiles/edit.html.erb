@@ -33,6 +33,12 @@
     </div>
 
     <div class="field">
+      <%= f.label :metro, "Nearest city" %>
+      <%= f.select :metro, Metros::ALL, include_blank: "Choose the closest city" %>
+      <span class="hint">Used to show you who's traveling to your area. Members see the city you typed above.</span>
+    </div>
+
+    <div class="field">
       <%= f.label :instagram, "Instagram handle" %>
       <%= f.text_field :instagram, placeholder: "@yourname" %>
     </div>
@@ -52,9 +58,15 @@
     </fieldset>
 
     <div class="field">
-      <%= f.label :boundaries %>
+      <%= f.label :boundaries, (current_user.model_role? ? "Boundaries in your own words" : "Boundaries") %>
       <%= f.text_area :boundaries, rows: 4,
             placeholder: "What you will and won't shoot, comfort levels, chaperone policy…" %>
+      <% if current_user.model_role? %>
+        <span class="hint">
+          Shown under your boundaries checklist.
+          <%= link_to "Set your boundaries checklist", edit_boundaries_path %>.
+        </span>
+      <% end %>
     </div>
 
     <div class="field">
