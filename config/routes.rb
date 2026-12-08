@@ -28,6 +28,7 @@ Rails.application.routes.draw do
       post :cancel
       patch :chaperone
       post :acknowledge_chaperone
+      patch :plan
     end
     resource :safety_buddy, only: [:new, :create, :destroy] do
       post :check_in
@@ -60,6 +61,8 @@ Rails.application.routes.draw do
       end
     end
   end
+
+  resource :boundaries, only: [:edit, :update]
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 

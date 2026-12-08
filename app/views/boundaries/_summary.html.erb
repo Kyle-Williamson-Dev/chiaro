@@ -1,0 +1,26 @@
+<%# locals: member (the user whose profile this is) %>
+<% if member.model_role? %>
+  <section class="section">
+    <h2 class="section-label">Boundaries</h2>
+
+    <% if member.boundaries_set? %>
+      <% { "yes" => "Open to", "ask" => "Ask first", "no" => "Not doing" }.each do |level, heading| %>
+        <% keys = Boundaries::ITEMS.keys.select { |key| member.boundary_for(key) == level } %>
+        <% next if keys.empty? %>
+        <p class="boundary-heading"><span class="boundary boundary--<%= level %>"><%= heading %></span></p>
+        <ul class="boundary-list">
+          <% keys.each do |key| %>
+            <li><%= Boundaries.label(key) %></li>
+          <% end %>
+        </ul>
+      <% end %>
+      <p class="hint">Connecting means agreeing to respect these.</p>
+    <% else %>
+      <p class="muted"><%= member == current_user ? "You haven't" : "#{member.display_name} hasn't" %> set boundaries yet.</p>
+    <% end %>
+
+    <% if member == current_user %>
+      <p><%= link_to "Edit your boundaries", edit_boundaries_path %></p>
+    <% end %>
+  </section>
+<% end %>

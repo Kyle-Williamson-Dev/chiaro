@@ -1,0 +1,39 @@
+<% content_for :title, "Your boundaries" %>
+
+<div class="narrow">
+  <header class="page-header">
+    <div>
+      <p class="kicker">Boundaries</p>
+      <h1 class="page-title">Your <em>boundaries</em></h1>
+      <p class="lede">
+        Photographers see these on your profile before they can connect with you, and connecting means agreeing
+        to respect them. Every booking is checked against them. Anything you leave unanswered counts as a no.
+      </p>
+    </div>
+  </header>
+
+  <%= form_with url: boundaries_path, method: :patch, local: true, class: "form" do |f| %>
+    <% Boundaries::GROUPS.each do |group, items| %>
+      <fieldset class="boundary-group">
+        <legend class="section-label"><%= group %></legend>
+        <% items.each do |key, label| %>
+          <div class="boundary-row">
+            <span><%= label %></span>
+            <span class="boundary-choices">
+              <% Boundaries::LEVELS.each do |level, level_label| %>
+                <label>
+                  <%= radio_button_tag "boundaries[#{key}]", level, current_user.boundary_for(key) == level %>
+                  <%= level_label %>
+                </label>
+              <% end %>
+            </span>
+          </div>
+        <% end %>
+      </fieldset>
+    <% end %>
+
+    <div class="actions">
+      <%= f.submit "Save boundaries", class: "btn" %>
+    </div>
+  <% end %>
+</div>

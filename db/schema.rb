@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_212027) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_194028) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -60,6 +60,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_212027) do
     t.boolean "chaperone", default: false, null: false
     t.string "chaperone_name"
     t.datetime "chaperone_acknowledged_at"
+    t.string "planned", default: [], null: false, array: true
+    t.jsonb "agreed_boundaries"
     t.index ["cancelled_by_id"], name: "index_bookings_on_cancelled_by_id"
     t.index ["model_id"], name: "index_bookings_on_model_id"
     t.index ["photographer_id"], name: "index_bookings_on_photographer_id"
@@ -164,6 +166,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_212027) do
     t.datetime "approved_at"
     t.datetime "age_confirmed_at"
     t.datetime "feedback_commitment_at"
+    t.jsonb "boundaries", default: {}, null: false
+    t.datetime "boundaries_updated_at"
     t.index ["approval_status"], name: "index_users_on_approval_status"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true

@@ -28,6 +28,8 @@
   <div class="prose"><%= simple_format @profile.bio %></div>
 <% end %>
 
+<%= render "boundaries/summary", member: user %>
+
 <% if @profile.shoot_types.any? %>
   <section class="section">
     <h2 class="section-label">Shoot types</h2>
@@ -39,7 +41,7 @@
   </section>
 <% end %>
 
-<% if @profile.boundaries.present? %>
+<% if !user.model_role? && @profile.boundaries.present? %>
   <section class="section">
     <h2 class="section-label">Boundaries</h2>
     <div class="quote"><%= simple_format @profile.boundaries %></div>

@@ -1,0 +1,39 @@
+<% outside = @booking.outside_boundaries %>
+<section class="section">
+  <h2 class="section-label">Shoot plan</h2>
+
+  <% if @booking.planned.empty? %>
+    <p class="muted">Nothing's planned yet. Add what the shoot involves so you can both check it against the model's boundaries.</p>
+  <% else %>
+    <ul class="list-plain">
+      <% @booking.boundary_check.each do |key, level| %>
+        <li class="list-row">
+          <span><%= Boundaries.label(key) %></span>
+          <span class="boundary boundary--<%= level %>"><%= Boundaries::VERDICTS[level] %></span>
+        </li>
+      <% end %>
+    </ul>
+
+    <% if @booking.agreed_boundaries %>
+      <p class="hint">Locked in when the booking was confirmed. This is what you both agreed to.</p>
+    <% elsif outside.any? %>
+      <p class="flash flash--alert">Part of this is outside the model's boundaries. It can't be confirmed until the plan changes.</p>
+    <% elsif @booking.talk_first.any? %>
+      <p class="hint">Some of this is "ask first." Talk it through before confirming.</p>
+    <% end %>
+
+    <% unless @booking.agreed_boundaries || @booking.model.boundaries_set? %>
+      <p class="hint"><%= @booking.model.display_name %> hasn't set boundaries yet, so everything reads as a no until they do.</p>
+    <% end %>
+  <% end %>
+
+  <% if policy(@booking).update_plan? %>
+    <details style="margin-top: 16px;">
+      <summary>Edit the shoot plan</summary>
+      <%= form_with url: plan_booking_path(@booking), method: :patch, local: true, class: "form" do |f| %>
+        <%= render "bookings/plan_fields", planned: @booking.planned, model_user: @booking.model %>
+        <%= f.submit "Save plan", class: "btn btn--small", style: "align-self: flex-start;" %>
+      <% end %>
+    </details>
+  <% end %>
+</section>

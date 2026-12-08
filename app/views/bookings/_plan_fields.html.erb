@@ -1,0 +1,16 @@
+<%# locals: planned (array of keys), model_user (the model on the booking, or nil) %>
+<%= hidden_field_tag "booking[planned][]", "", id: nil %>
+<% Boundaries::GROUPS.each do |group, items| %>
+  <fieldset class="boundary-group">
+    <legend class="section-label"><%= group %></legend>
+    <% items.each do |key, label| %>
+      <label class="boundary-row">
+        <span><%= check_box_tag "booking[planned][]", key, planned.include?(key), id: "plan_#{key}" %> <%= label %></span>
+        <% if model_user&.boundaries_set? %>
+          <% level = model_user.boundary_for(key) %>
+          <span class="boundary boundary--<%= level %>"><%= Boundaries::VERDICTS[level] %></span>
+        <% end %>
+      </label>
+    <% end %>
+  </fieldset>
+<% end %>

@@ -89,6 +89,15 @@ class User < ApplicationRecord
     User.where(id: ids)
   end
 
+    # Anything a model hasn't answered counts as a no.
+  def boundary_for(key)
+    boundaries[key.to_s] || "no"
+  end
+
+  def boundaries_set?
+    boundaries_updated_at.present?
+  end
+
   private
 
   def prevent_self_signup_as_admin

@@ -41,6 +41,8 @@
 
     <div class="field">
       <%= f.label :location, "Location" %>
+      <h2 class="section-label">What this shoot involves</h2>
+      <%= render "bookings/plan_fields", planned: @booking.planned, model_user: @booking.model %>
       <%= f.text_field :location, placeholder: "Studio address, or where you'll meet" %>
       <span class="hint">Only the two of you can see this.</span>
     </div>

@@ -1,6 +1,7 @@
 class BookingsController < ApplicationController
   before_action :authenticate_user!
   before_action :require_feedback_first, only: [:new, :create]
+  before_action :stay_within_boundaries, only: :confirm
 
   rescue_from AASM::InvalidTransition do
     redirect_to @booking, alert: "That action isn't available for this booking right now."
@@ -39,6 +40,8 @@ class BookingsController < ApplicationController
     end
 
     assign_schedule(@booking)
+
+      @booking.planned = Boundaries.clean(params.dig(:booking, :planned))
 
     if @booking.save(context: [:create, :request])
       redirect_to @booking, notice: "Booking requested."
@@ -88,6 +91,13 @@ class BookingsController < ApplicationController
     redirect_to @booking, notice: "Chaperone acknowledged."
   end
 
+  def plan
+    @booking = Booking.find(params[:id])
+    authorize @booking, :update_plan?
+    @booking.update!(planned: Boundaries.clean(params.dig(:booking, :planned)))
+    redirect_to @booking, notice: "Shoot plan updated."
+  end
+
   private
 
   def require_feedback_first
@@ -122,5 +132,12 @@ class BookingsController < ApplicationController
     zone = ActiveSupport::TimeZone[booking.time_zone.to_s] || Time.zone
     booking.starts_at = attrs[:starts_at].present? ? zone.parse(attrs[:starts_at]) : nil
     booking.ends_at   = attrs[:ends_at].present?   ? zone.parse(attrs[:ends_at])   : nil
+  end
+
+  def stay_within_boundaries
+    booking = Booking.find(params[:id])
+    return if booking.outside_boundaries.empty?
+
+    redirect_to booking, alert: "Part of this shoot plan is outside the model's boundaries. Change the plan before confirming."
   end
 end

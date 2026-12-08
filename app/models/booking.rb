@@ -17,6 +17,7 @@ class Booking < ApplicationRecord
   has_many :feedbacks, dependent: :destroy
   has_many :safety_reports, dependent: :destroy
   has_many :safety_buddies, dependent: :destroy
+  before_save :lock_boundaries, if: -> { will_save_change_to_status?(to: "confirmed") }
 
   enum :status, {
     requested: 0,
@@ -119,6 +120,20 @@ class Booking < ApplicationRecord
     "#{local_starts_at.strftime('%A, %B %-d · %-l:%M %p')} – #{local_ends_at.strftime('%-l:%M %p %Z')}"
   end
 
+    # Each planned item paired with the model's answer. Once confirmed, this uses the locked copy.
+  def boundary_check
+    answers = agreed_boundaries || planned.index_with { |key| model.boundary_for(key) }
+    planned.map { |key| [key, answers[key] || "no"] }
+  end
+
+  def outside_boundaries
+    boundary_check.select { |_, level| level == "no" }.map(&:first)
+  end
+
+  def talk_first
+    boundary_check.select { |_, level| level == "ask" }.map(&:first)
+  end
+
     # Buddies can be added from the time a booking has a date until a day after it ends.
   def safety_buddy_window_open?
     starts_at.present? && !cancelled? && ends_at > SafetyBuddy::LINK_LASTS.ago
@@ -147,6 +162,11 @@ class Booking < ApplicationRecord
     if photographer && !photographer.photographer_role?
       errors.add(:photographer, "must be a photographer")
     end
+  end
+
+  def lock_boundaries
+    self.planned = Boundaries.clean(planned)
+    self.agreed_boundaries = planned.index_with { |key| model.boundary_for(key) }
   end
   
 end

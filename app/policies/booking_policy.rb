@@ -39,6 +39,10 @@ class BookingPolicy < ApplicationPolicy
       record.chaperone_acknowledged_at.nil? && (record.requested? || record.confirmed?)
   end
 
+  def update_plan?
+    (record.model == user || record.photographer == user) && record.requested?
+  end
+
   private
 
   def party?

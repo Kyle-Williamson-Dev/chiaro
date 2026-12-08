@@ -60,6 +60,7 @@
       <p class="small" style="margin-top: 20px;">
         <%= link_to "Report a safety concern", new_booking_safety_report_path(@booking) %>
       </p>
+      <%= render "bookings/plan" %>
       <%= render "bookings/safety" %>
     <% end %>
 
