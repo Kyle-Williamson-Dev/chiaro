@@ -50,6 +50,20 @@
   </section>
 <% end %>
 
+<% if inbox.applications_to_review.any? %>
+  <section class="section">
+    <h2 class="section-label">Applications to your calls</h2>
+    <ul class="list-plain">
+      <% inbox.applications_to_review.each do |app| %>
+        <li class="list-row">
+          <span><%= app.applicant.display_name %> applied to <em><%= app.casting_call.title %></em></span>
+          <%= link_to "Review", casting_call_path(app.casting_call), class: "btn btn--small" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
 <% if inbox.chaperones_to_acknowledge.any? %>
   <section class="section">
     <h2 class="section-label">Chaperones to acknowledge</h2>

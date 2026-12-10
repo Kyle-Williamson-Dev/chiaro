@@ -19,6 +19,14 @@
       <dt>Where</dt>
       <dd><%= @booking.location %></dd>
     <% end %>
+    <% if @booking.rate_cents %>
+      <dt>Rate</dt>
+      <dd><%= @booking.rate_label %></dd>
+    <% end %>
+    <% if @booking.casting_call %>
+      <dt>From call</dt>
+      <dd><%= link_to @booking.casting_call.title, casting_call_path(@booking.casting_call) %></dd>
+    <% end %>
     <dt>Model</dt>
     <dd><%= link_to @booking.model.profile.display_name, profile_path(@booking.model.profile) %></dd>
     <dt>Photographer</dt>

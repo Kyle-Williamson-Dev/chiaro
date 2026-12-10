@@ -582,3 +582,16 @@ html { background: var(--ink); }
 .pledge { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; max-width: 340px; }
 .pledge .check-chip { font-size: 0.85rem; text-align: left; }
 @media (max-width: 640px) { .pledge { align-items: flex-start; } }
+
+/* Opportunities tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid rgba(127, 127, 127, 0.25); margin-bottom: 28px; overflow-x: auto; }
+.tabs a {
+  padding: 10px 14px; text-decoration: none; color: inherit; opacity: 0.6; white-space: nowrap;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tabs a:hover { opacity: 0.85; }
+.tabs a[aria-current="page"] { opacity: 1; border-bottom-color: currentColor; }
+
+/* Mood board */
+.mood-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.mood-board img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; }

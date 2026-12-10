@@ -17,6 +17,21 @@ Rails.application.routes.draw do
     resources :safety_reports, only: [:new, :create]
   end
 
+  resources :casting_calls, path: "calls", only: [:index, :show, :new, :create] do
+    member do
+      post :close
+    end
+    resources :call_applications, only: [:create], path: "apply"
+  end
+
+  resources :call_applications, only: [] do
+    member do
+      post :accept
+      post :decline
+      post :withdraw
+    end
+  end
+
   resource  :profile,  only: [:edit, :update], as: :my_profile
   resources :profiles, only: [:show]           # /profiles/:id, which is anyone's
   resources :bookings, only: [:index, :show, :new, :create] do
@@ -44,7 +59,7 @@ Rails.application.routes.draw do
       post :decline
     end
   end
-  
+
   resources :members, only: [:index]
 
   resources :portfolio_photos, only: [:show, :update, :destroy]
@@ -66,7 +81,7 @@ Rails.application.routes.draw do
   end
 
   resource :boundaries, only: [:edit, :update]
-  
+
   resources :trips, only: [:index, :new, :create, :destroy]
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?

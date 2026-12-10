@@ -10,6 +10,7 @@ class Booking < ApplicationRecord
   belongs_to :photographer, class_name: "User"
   belongs_to :requester, class_name: "User", optional: true
   belongs_to :cancelled_by, class_name: "User", optional: true
+  belongs_to :casting_call, optional: true
   validates :requester, presence: true, on: :create
   validate :parties_have_correct_roles
   # Required when someone requests a session, not on older records.
@@ -122,6 +123,11 @@ class Booking < ApplicationRecord
   def when_label
     return unless starts_at && ends_at
     "#{local_starts_at.strftime('%A, %B %-d · %-l:%M %p')} – #{local_ends_at.strftime('%-l:%M %p %Z')}"
+  end
+
+  # Set when the booking came from a casting call. Stored as cents; unit 1 means flat fee.
+  def rate_label
+    Rates.label(rate_cents, rate_unit == 1 ? "flat" : "hourly")
   end
 
   # Each planned item paired with the model's answer. Once confirmed, this uses the locked copy.

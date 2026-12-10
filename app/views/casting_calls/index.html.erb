@@ -1,0 +1,56 @@
+<% content_for :title, "Casting & concept calls" %>
+
+<%= render "shared/opportunities_tabs", current: :calls %>
+
+<header class="page-header">
+  <div>
+    <p class="kicker">Paid shoots only</p>
+    <h1 class="page-title">Casting &amp; <em>concept calls</em></h1>
+    <p class="lede">
+      <%= current_user.photographer_role? ? "Models" : "Photographers" %> looking to book.
+      Every call lists its rate up front.
+    </p>
+  </div>
+  <% if current_user.model_role? || current_user.photographer_role? %>
+    <%= link_to "Post a call", new_casting_call_path, class: "btn" %>
+  <% end %>
+</header>
+
+<%= form_with url: casting_calls_path, method: :get, class: "actions", style: "margin-bottom: 24px;" do %>
+  <div style="flex: 1; min-width: 220px;">
+    <%= select_tag :metro, options_for_select(Metros::ALL, @metro), include_blank: "All cities", "aria-label": "City" %>
+  </div>
+  <%= submit_tag "Show", class: "btn btn--ghost", name: nil %>
+<% end %>
+
+<% if @calls.any? %>
+  <div class="card-grid">
+    <% @calls.each do |call| %>
+      <%= link_to casting_call_path(call), class: "card" do %>
+        <p class="meta"><%= call.dates_label %> · <%= call.metro %></p>
+        <p class="card-title" style="margin-top: 6px;"><%= call.title %></p>
+        <p class="meta" style="margin-top: 6px;"><%= call.user.display_name %> · <%= call.format_label %></p>
+        <p class="small" style="margin-top: 12px;"><strong><%= call.rate_label %></strong></p>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <p class="empty">No open calls <%= @metro ? "in #{@metro}" : "right now" %>.</p>
+<% end %>
+
+<% if @my_calls.any? %>
+  <section class="section">
+    <h2 class="section-label">Your calls</h2>
+    <ul class="list-plain">
+      <% @my_calls.each do |call| %>
+        <li class="list-row">
+          <span>
+            <%= link_to call.title, casting_call_path(call) %>
+            <span class="meta"> · <%= call.dates_label %> · <%= pluralize(call.applications.pending.count, "new application") %></span>
+          </span>
+          <span class="badge badge--quiet"><%= call.status_label %></span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

@@ -1,0 +1,90 @@
+<% content_for :title, "Post a call" %>
+
+<div class="narrow">
+  <header class="page-header">
+    <div>
+      <p class="kicker">Casting &amp; concept calls</p>
+      <h1 class="page-title">Post a <em>call</em></h1>
+      <p class="lede">
+        Approved <%= current_user.model_role? ? "photographers" : "models" %> can see it and apply.
+        Every shoot on Chiaro is paid, so set your rate up front.
+      </p>
+    </div>
+  </header>
+
+  <%= form_with model: @call, url: casting_calls_path, local: true, class: "form" do |f| %>
+    <% if @call.errors.any? %>
+      <div class="errors" role="alert">
+        <strong><%= pluralize(@call.errors.count, "thing") %> to fix</strong>
+        <ul>
+          <% @call.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="field">
+      <%= f.label :title %>
+      <%= f.text_field :title, maxlength: 100, placeholder: "Window light figure studies" %>
+    </div>
+
+    <div class="field">
+      <%= f.label :description, "The concept" %>
+      <%= f.text_area :description, rows: 6, placeholder: "Mood, lighting, wardrobe, what you're hoping to make together…" %>
+    </div>
+
+    <div class="field">
+      <%= f.label :metro, "City" %>
+      <%= f.select :metro, Metros::ALL, include_blank: "Choose a city" %>
+      <span class="hint">Never post a studio address here. You'll share the place when you accept someone.</span>
+    </div>
+
+    <div class="field-pair">
+      <div class="field">
+        <%= f.label :starts_on, "From" %>
+        <%= f.date_field :starts_on %>
+      </div>
+      <div class="field">
+        <%= f.label :ends_on, "To (optional)" %>
+        <%= f.date_field :ends_on %>
+      </div>
+    </div>
+
+    <div class="field-pair">
+      <div class="field">
+        <%= f.label :kind, "Format" %>
+        <%= f.select :kind, [["One-on-one", "one_on_one"], ["Group", "small_group"]] %>
+      </div>
+      <div class="field">
+        <%= f.label :spots, "Spots (for groups)" %>
+        <%= f.number_field :spots, min: 1, max: CastingCall::MAX_SPOTS %>
+      </div>
+    </div>
+
+    <div class="field-pair">
+      <div class="field">
+        <%= f.label :rate, "Rate ($)" %>
+        <%= f.number_field :rate, min: 1, step: "0.01", placeholder: "150" %>
+      </div>
+      <div class="field">
+        <%= f.label :rate_unit, "Per" %>
+        <%= f.select :rate_unit, [["Hour", "hourly"], ["Flat fee", "flat"]] %>
+      </div>
+    </div>
+
+    <h2 class="section-label" style="margin-top: 12px;">What the shoot involves</h2>
+    <p class="hint" style="margin-top: -8px;">Models see how this matches their boundaries before they apply.</p>
+    <%= render "bookings/plan_fields", planned: @call.planned, model_user: (current_user.model_role? ? current_user : nil) %>
+
+    <div class="field">
+      <%= f.label :mood_board, "Mood board (optional, up to #{CastingCall::MAX_IMAGES} images)" %>
+      <%= f.file_field :mood_board, multiple: true, accept: "image/*" %>
+    </div>
+
+    <div class="actions">
+      <%= f.submit "Post call", class: "btn" %>
+      <%= link_to "Cancel", casting_calls_path, class: "btn btn--ghost" %>
+    </div>
+  <% end %>
+</div>

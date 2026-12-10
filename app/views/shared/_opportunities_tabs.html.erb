@@ -1,0 +1,5 @@
+<%# locals: current (:calls or :workshops) %>
+<nav class="tabs" aria-label="Opportunities">
+  <%= link_to "Casting & concept calls", casting_calls_path, "aria-current": (current == :calls ? "page" : nil) %>
+  <%= link_to "Workshops", workshops_path, "aria-current": (current == :workshops ? "page" : nil) %>
+</nav>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_224047) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_052523) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -67,10 +67,48 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_224047) do
     t.string "gallery_url"
     t.datetime "delivery_seen_at"
     t.boolean "model_on_time"
+    t.integer "rate_cents"
+    t.integer "rate_unit"
+    t.bigint "casting_call_id"
     t.index ["cancelled_by_id"], name: "index_bookings_on_cancelled_by_id"
+    t.index ["casting_call_id"], name: "index_bookings_on_casting_call_id"
     t.index ["model_id"], name: "index_bookings_on_model_id"
     t.index ["photographer_id"], name: "index_bookings_on_photographer_id"
     t.index ["requester_id"], name: "index_bookings_on_requester_id"
+  end
+
+  create_table "call_applications", force: :cascade do |t|
+    t.bigint "casting_call_id", null: false
+    t.bigint "applicant_id", null: false
+    t.text "note"
+    t.integer "status", default: 0, null: false
+    t.datetime "boundaries_pledged_at"
+    t.bigint "booking_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["applicant_id"], name: "index_call_applications_on_applicant_id"
+    t.index ["booking_id"], name: "index_call_applications_on_booking_id"
+    t.index ["casting_call_id", "applicant_id"], name: "index_call_applications_on_casting_call_id_and_applicant_id", unique: true
+    t.index ["casting_call_id"], name: "index_call_applications_on_casting_call_id"
+  end
+
+  create_table "casting_calls", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.text "description", null: false
+    t.string "metro", null: false
+    t.date "starts_on", null: false
+    t.date "ends_on", null: false
+    t.integer "kind", default: 0, null: false
+    t.integer "spots", default: 1, null: false
+    t.integer "rate_cents", null: false
+    t.integer "rate_unit", default: 0, null: false
+    t.string "planned", default: [], null: false, array: true
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["status", "metro", "ends_on"], name: "index_casting_calls_on_status_and_metro_and_ends_on"
+    t.index ["user_id"], name: "index_casting_calls_on_user_id"
   end
 
   create_table "connections", force: :cascade do |t|
@@ -242,10 +280,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_224047) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "bookings", "casting_calls"
   add_foreign_key "bookings", "users", column: "cancelled_by_id"
   add_foreign_key "bookings", "users", column: "model_id"
   add_foreign_key "bookings", "users", column: "photographer_id"
   add_foreign_key "bookings", "users", column: "requester_id"
+  add_foreign_key "call_applications", "bookings"
+  add_foreign_key "call_applications", "casting_calls"
+  add_foreign_key "call_applications", "users", column: "applicant_id"
+  add_foreign_key "casting_calls", "users"
   add_foreign_key "connections", "users", column: "recipient_id"
   add_foreign_key "connections", "users", column: "requester_id"
   add_foreign_key "feedbacks", "bookings"

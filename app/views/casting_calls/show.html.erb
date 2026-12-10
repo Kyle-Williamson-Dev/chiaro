@@ -1,0 +1,186 @@
+<% content_for :title, @call.title %>
+<% poster = @call.user %>
+
+<div class="narrow">
+  <header class="page-header">
+    <div>
+      <p class="kicker"><%= poster.role.humanize %> seeking a <%= @call.seeking %> · <%= @call.metro %></p>
+      <h1 class="page-title"><%= @call.title %></h1>
+      <p class="meta" style="margin-top: 8px;">Posted by <%= link_to poster.display_name, profile_path(poster.profile) %></p>
+    </div>
+    <span class="badge badge--brass"><%= @call.status_label %></span>
+  </header>
+
+  <dl class="details card">
+    <dt>When</dt>
+    <dd><%= @call.dates_label %></dd>
+    <dt>Rate</dt>
+    <dd><strong><%= @call.rate_label %></strong></dd>
+    <dt>Format</dt>
+    <dd>
+      <%= @call.format_label %>
+      <% if @call.small_group? && @call.accepting? %>(<%= @call.spots_left %> left)<% end %>
+    </dd>
+  </dl>
+
+  <div class="prose section"><%= simple_format @call.description %></div>
+
+  <% if @call.mood_board.attached? %>
+    <section class="section">
+      <h2 class="section-label">Mood board</h2>
+      <div class="mood-board">
+        <% @call.mood_board.each do |image| %>
+          <%= image_tag image.variant(resize_to_limit: [800, 800]), alt: "", loading: "lazy" %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <% if @call.planned.any? %>
+    <% viewer_model = (current_user.model_role? && !@mine) ? current_user : nil %>
+    <section class="section">
+      <h2 class="section-label">What the shoot involves</h2>
+      <ul class="list-plain">
+        <% @call.planned.each do |key| %>
+          <li class="list-row">
+            <span><%= Boundaries.label(key) %></span>
+            <% if viewer_model&.boundaries_set? %>
+              <% level = viewer_model.boundary_for(key) %>
+              <span class="boundary boundary--<%= level %>"><%= Boundaries::VERDICTS[level] %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <% if viewer_model && !viewer_model.boundaries_set? %>
+        <p class="hint" style="margin-top: 10px;">
+          <%= link_to "Set your boundaries", edit_boundaries_path %> to see how this matches.
+        </p>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% unless @mine || current_user.admin_role? %>
+    <section class="section">
+      <h2 class="section-label">Apply</h2>
+      <% if @my_application %>
+        <p class="muted">
+          You applied <%= time_ago_in_words(@my_application.created_at) %> ago ·
+          <strong><%= @my_application.status.humanize %></strong>
+        </p>
+        <div class="actions" style="margin-top: 12px;">
+          <% if @my_application.accepted? && @my_application.booking %>
+            <%= link_to "View booking request", booking_path(@my_application.booking), class: "btn" %>
+          <% end %>
+          <% if @my_application.pending? %>
+            <%= button_to "Withdraw", withdraw_call_application_path(@my_application), class: "btn btn--ghost btn--small" %>
+          <% end %>
+        </div>
+      <% elsif @call.open_for_applications? %>
+        <%= form_with url: casting_call_call_applications_path(@call), scope: :call_application, class: "card form" do |f| %>
+          <div class="field">
+            <%= f.label :note, "A note to #{poster.display_name} (optional)" %>
+            <%= f.text_area :note, rows: 4, maxlength: 1000,
+                  placeholder: "Why this concept speaks to you, relevant work, availability…" %>
+          </div>
+          <% if current_user.photographer_role? %>
+            <label class="check-chip" style="align-self: flex-start;">
+              <%= check_box_tag :pledge, "1", false, required: true %>
+              I've read <%= link_to "#{poster.display_name}'s boundaries", profile_path(poster.profile, anchor: "boundaries") %> and will respect them.
+            </label>
+          <% end %>
+          <%= f.submit "Apply", class: "btn", style: "align-self: flex-start;" %>
+        <% end %>
+      <% else %>
+        <p class="muted">This call isn't taking applications.</p>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if @applications %>
+    <section class="section">
+      <h2 class="section-label">Applications (<%= @applications.size %>)</h2>
+      <% if @applications.empty? %>
+        <p class="empty">No applications yet.</p>
+      <% end %>
+      <div class="stack">
+        <% @applications.each do |app| %>
+          <% person = app.applicant %>
+          <div class="card">
+            <p class="actions" style="justify-content: space-between;">
+              <span>
+                <%= link_to person.display_name, profile_path(person.profile), class: "card-title" %>
+                <span class="meta"> · applied <%= time_ago_in_words(app.created_at) %> ago</span>
+              </span>
+              <span class="badge badge--quiet"><%= app.status.humanize %></span>
+            </p>
+
+            <% if person.model_role? && @call.planned.any? %>
+              <% outside = @call.planned.count { |key| person.boundary_for(key) == "no" } %>
+              <p class="meta" style="margin-top: 6px;">
+                <% if !person.boundaries_set? %>
+                  Hasn't set boundaries yet
+                <% elsif outside.zero? %>
+                  <span class="boundary boundary--yes">Plan within limits</span>
+                <% else %>
+                  <span class="boundary boundary--no"><%= pluralize(outside, "item") %> outside limits</span>
+                <% end %>
+              </p>
+            <% end %>
+
+            <% if app.note.present? %>
+              <div class="quote" style="margin-top: 10px;"><%= simple_format app.note %></div>
+            <% end %>
+
+            <% if app.accepted? && app.booking %>
+              <p style="margin-top: 12px;"><%= link_to "View booking", booking_path(app.booking) %></p>
+            <% end %>
+
+            <% if @mine && app.pending? && @call.spots_left.positive? %>
+              <details style="margin-top: 14px;">
+                <summary>Accept and propose a time</summary>
+                <%= form_with url: accept_call_application_path(app), scope: :booking, method: :post, class: "form", style: "margin-top: 12px;" do |f| %>
+                  <div class="field-pair">
+                    <div class="field">
+                      <%= f.label :starts_at, "Starts" %>
+                      <%= f.datetime_local_field :starts_at %>
+                    </div>
+                    <div class="field">
+                      <%= f.label :ends_at, "Ends" %>
+                      <%= f.datetime_local_field :ends_at %>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <%= f.label :time_zone, "Time zone" %>
+                    <%= f.time_zone_select :time_zone, ActiveSupport::TimeZone.us_zones, default: "Mountain Time (US & Canada)" %>
+                  </div>
+                  <div class="field">
+                    <%= f.label :location, "Where" %>
+                    <%= f.text_field :location %>
+                    <span class="hint">Only the two of you can see this.</span>
+                  </div>
+                  <% if current_user.photographer_role? %>
+                    <label class="check-chip" style="align-self: flex-start;">
+                      <%= check_box_tag :pledge, "1", false, required: true, id: "pledge_#{app.id}" %>
+                      I've read <%= link_to "#{person.display_name}'s boundaries", profile_path(person.profile, anchor: "boundaries") %> and will respect them.
+                    </label>
+                  <% end %>
+                  <%= f.submit "Send booking request", class: "btn btn--small", style: "align-self: flex-start;" %>
+                <% end %>
+              </details>
+              <div class="actions" style="margin-top: 10px;">
+                <%= button_to "Decline", decline_call_application_path(app), class: "btn btn--ghost btn--small" %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <% if @mine && @call.accepting? %>
+      <section class="section">
+        <%= button_to "Close this call", close_casting_call_path(@call), class: "btn btn--ghost",
+              form: { data: { turbo_confirm: "Close this call? Pending applications will be declined." } } %>
+      </section>
+    <% end %>
+  <% end %>
+</div>

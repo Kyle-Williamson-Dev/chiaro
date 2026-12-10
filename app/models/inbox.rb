@@ -20,6 +20,14 @@ class Inbox
                   status: [:requested, :confirmed]).includes(model: :profile)
   end
 
+  # Pending applications on your open calls.
+  def applications_to_review
+    CallApplication.pending.joins(:casting_call)
+                   .where(casting_calls: { user_id: @user.id, status: CastingCall.statuses[:accepting] })
+                   .includes(:casting_call, applicant: :profile)
+                   .order(:created_at)
+  end
+
   # Photographer: photos due within a few days, or already late.
   def deliveries_due
     Booking.where(photographer: @user, status: Booking::DELIVERY_STATUSES, delivered_at: nil)
@@ -67,7 +75,7 @@ class Inbox
   end
 
   def count
-    @count ||= [connection_requests, booking_requests, chaperones_to_acknowledge,
+    @count ||= [connection_requests, booking_requests, chaperones_to_acknowledge, applications_to_review,
                 deliveries_due, photos_delivered, trips_to_my_city,
                 bookings_owing_feedback, workshop_spots_owing_feedback, workshops_to_complete,
                 pending_applications, pending_reports].sum(&:count)
