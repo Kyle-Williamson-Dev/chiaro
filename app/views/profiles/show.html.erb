@@ -17,7 +17,7 @@
       <% end %>
     </div>
   </div>
-  <% if policy(@profile).update? %>
+  <% if own %>
     <%= link_to "Edit profile", edit_my_profile_path, class: "btn btn--ghost" %>
   <% else %>
     <%= render "connection_actions" %>
