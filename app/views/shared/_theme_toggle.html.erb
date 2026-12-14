@@ -1,0 +1,9 @@
+<%# Dark / Light / Match device switch. Used in the app nav menu and the
+    landing page footer. theme_controller.js does the work. %>
+<div class="theme-toggle" role="group" aria-label="Theme" data-controller="theme">
+  <% [["dark", "Dark"], ["light", "Light"], ["auto", "Match device"]].each do |choice, label| %>
+    <button type="button" class="theme-toggle-option" aria-pressed="false"
+            data-theme-target="option" data-theme-choice-param="<%= choice %>"
+            data-action="theme#choose"><%= label %></button>
+  <% end %>
+</div>

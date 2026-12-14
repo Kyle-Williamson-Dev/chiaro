@@ -8,6 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%= render "layouts/theme_script" %>
 
     <%= yield :head %>
 
@@ -59,6 +60,7 @@
               <span class="badge badge--quiet"><%= current_user.role.humanize %></span>
               <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "btn btn--ghost btn--small" %>
             </div>
+            <%= render "shared/theme_toggle" %>
           </div>
         <% else %>
           <div class="actions">

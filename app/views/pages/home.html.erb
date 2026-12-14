@@ -12,7 +12,7 @@
 
   photo_bg = lambda do |section|
     next {} unless bg_image.present? && bg_section == section
-    { class: "lp-photo-bg", style: "--section-bg: url('#{image_path(bg_image)}')" }
+    { class: "lp-photo-bg on-photo", style: "--section-bg: url('#{image_path(bg_image)}')" }
   end
 
   apply_model_path        = new_user_registration_path(role: "model")
@@ -43,7 +43,7 @@
 
 <main>
   <%# ── Hero ──────────────────────────────────────────── %>
-  <header class="lp-hero" id="top">
+  <header class="lp-hero on-photo" id="top">
     <%# Phones and tablets get the portrait photo; desktop gets the wide one. %>
     <picture>
       <source media="(max-width: 1023px)" srcset="<%= image_path(hero_mobile) %>">
@@ -205,5 +205,6 @@
       <%= link_to "Photographer invite", apply_photographer_path %>
     </div>
     <span>Members only · 18+</span>
+    <%= render "shared/theme_toggle" %>
   </div>
 </footer>

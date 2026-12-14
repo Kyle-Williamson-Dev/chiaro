@@ -1,46 +1,26 @@
 /* ─────────────────────────────────────────────────────────────
    Chiaro — sign-in / sign-up screens
    Plain CSS, no Tailwind needed. Loaded only by layouts/auth.
+   All colors come from the theme variables in chiaro.css.
 
    Phones + tablets (under 1024px): photo fills the screen as a
-   darkened background, form floats on top.
-   Desktop (1024px and up): form on the left, photo on the right.
+   darkened background, form floats on top (light text in both
+   themes).
+   Desktop (1024px and up): form on the left on the themed page
+   background, photo on the right.
    ───────────────────────────────────────────────────────────── */
-
-:root {
-  --ink: #0E0C0B;
-  --ink-raised: #12100E;
-  --panel: #161311;
-  --line: #2A2521;
-  --line-strong: #3A332E;
-  --line-muted: #5A5048;
-  --ivory: #EFE7DC;
-  --ivory-dim: #CFC5B8;
-  --stone: #A3978A;
-  --stone-dim: #8C8175;
-  --brass: #B08D57;
-  --brass-hi: #C2A06A;
-  --alert: #D98A7E;
-
-  --display: "Bodoni Moda", Georgia, serif;
-  --sans: "Schibsted Grotesk", system-ui, sans-serif;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-
-html { background: var(--ink); }
 
 body.auth-body {
   margin: 0;
-  background: var(--ink);
-  color: var(--ivory);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
 }
 
-.auth-body a { color: var(--ivory); text-underline-offset: 4px; }
-.auth-body a:hover { color: var(--brass); }
-.auth-body ::selection { background: var(--brass); color: var(--ink); }
+.auth-body a { color: var(--text); text-underline-offset: 4px; }
+.auth-body a:hover { color: var(--accent-text); }
+.auth-body ::selection { background: var(--accent); color: var(--on-accent); }
 
 /* ── Page frame ─────────────────────────────────────────── */
 
@@ -60,7 +40,7 @@ body.auth-body {
   z-index: 0;
   margin: 0;
   overflow: hidden;
-  background: var(--ink-raised);
+  background: var(--scrim);
 }
 
 .auth-photo img {
@@ -73,16 +53,16 @@ body.auth-body {
   display: block;
 }
 
-/* The darkening layer, so the form stays readable. */
+/* The darkening layer, so the form stays readable. Dark in both themes. */
 .auth-photo::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
     linear-gradient(180deg,
-      rgba(14, 12, 11, 0.70) 0%,
-      rgba(14, 12, 11, 0.82) 45%,
-      rgba(14, 12, 11, 0.94) 100%);
+      color-mix(in srgb, var(--scrim) 70%, transparent) 0%,
+      color-mix(in srgb, var(--scrim) 82%, transparent) 45%,
+      color-mix(in srgb, var(--scrim) 94%, transparent) 100%);
 }
 
 /* The quote over the photo only shows on desktop. */
@@ -102,6 +82,25 @@ body.auth-body {
   padding: 28px 20px 32px;
 }
 
+/* Phones + tablets: the form sits on the darkened photo, so it uses
+   light text in both themes. Same swaps as .on-photo in chiaro.css. */
+@media (max-width: 1023px) {
+  .auth-panel {
+    color-scheme: dark;
+    --text: var(--on-head);
+    --text-soft: var(--on-head);
+    --muted: var(--head-label);
+    --faint: var(--head-label);
+    --label: var(--head-label);
+    --accent-text: var(--head-em);
+    --line: color-mix(in srgb, var(--on-head) 14%, transparent);
+    --line-strong: color-mix(in srgb, var(--on-head) 26%, transparent);
+    --surface: color-mix(in srgb, var(--scrim) 88%, transparent);
+    --raised: color-mix(in srgb, var(--head) 88%, transparent);
+    color: var(--text);
+  }
+}
+
 .auth-logo {
   font-family: var(--display);
   font-style: italic;
@@ -110,7 +109,7 @@ body.auth-body {
   letter-spacing: -0.5px;
   text-decoration: none;
 }
-.auth-body a.auth-logo { color: var(--ivory); }
+.auth-body a.auth-logo { color: var(--text); }
 
 .auth-main {
   flex: 1;
@@ -130,13 +129,13 @@ body.auth-body {
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--brass);
+  color: var(--accent-text);
 }
 .auth-kicker::after {
   content: "";
   width: 48px;
   height: 1px;
-  background: var(--brass);
+  background: currentColor;
 }
 
 .auth-title {
@@ -147,13 +146,13 @@ body.auth-body {
   line-height: 1;
   letter-spacing: -1px;
 }
-.auth-title em { font-style: italic; color: var(--brass); }
+.auth-title em { font-style: italic; color: var(--accent-text); }
 
 .auth-lede {
   margin: 0;
   font-size: 16px;
   line-height: 1.65;
-  color: var(--ivory-dim);
+  color: var(--text-soft);
   max-width: 30em;
 }
 
@@ -167,18 +166,23 @@ body.auth-body {
   padding: 14px 18px;
   font-size: 15px;
   line-height: 1.5;
-  background: rgba(18, 16, 14, 0.9);
-  border: 1px solid rgba(176, 141, 87, 0.55);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 14px;
 }
 .auth-flash::before {
   content: "";
   flex-shrink: 0;
   width: 6px;
   height: 6px;
-  background: var(--brass);
+  background: var(--accent);
 }
-.auth-flash--alert { border-color: rgba(217, 138, 126, 0.55); color: var(--alert); }
-.auth-flash--alert::before { background: var(--alert); }
+.auth-flash--alert {
+  color: var(--no-text);
+  background: var(--no-bg);
+  border-color: color-mix(in srgb, var(--no-strong) 55%, transparent);
+}
+.auth-flash--alert::before { background: var(--no-strong); }
 
 /* ── Form ───────────────────────────────────────────────── */
 
@@ -204,33 +208,33 @@ body.auth-body {
   height: 52px;
   padding: 0 16px;
   font: 400 16px var(--sans); /* 16px stops iOS zooming in on focus */
-  color: var(--ivory);
-  background: rgba(22, 19, 17, 0.88);
+  color: var(--text);
+  background: var(--surface);
   border: 1px solid var(--line-strong);
   border-radius: 0;
   -webkit-appearance: none;
   appearance: none;
   transition: border-color 0.15s;
 }
-.auth-input::placeholder { color: #7D7268; }
+.auth-input::placeholder { color: var(--faint); }
 .auth-input:focus {
   outline: none;
-  border-color: var(--brass);
-  box-shadow: 0 0 0 1px var(--brass);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 /* Keep Chrome's autofill from painting the field yellow/white. */
 .auth-input:-webkit-autofill,
 .auth-input:-webkit-autofill:hover,
 .auth-input:-webkit-autofill:focus {
-  -webkit-text-fill-color: var(--ivory);
-  -webkit-box-shadow: 0 0 0 1000px var(--panel) inset;
-  caret-color: var(--ivory);
+  -webkit-text-fill-color: var(--text);
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+  caret-color: var(--text);
   transition: background-color 9999s;
 }
 
 .auth-small-link { font-size: 13px; font-weight: 400; }
-.auth-body a.auth-small-link { color: var(--stone); }
-.auth-body a.auth-small-link:hover { color: var(--brass); }
+.auth-body a.auth-small-link { color: var(--muted); }
+.auth-body a.auth-small-link:hover { color: var(--accent-text); }
 
 .auth-check {
   display: flex;
@@ -238,14 +242,14 @@ body.auth-body {
   gap: 12px;
   min-height: 44px;
   font-size: 15px;
-  color: var(--ivory-dim);
+  color: var(--text-soft);
   cursor: pointer;
 }
 .auth-check input {
   margin: 0;
   width: 18px;
   height: 18px;
-  accent-color: var(--brass);
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
@@ -255,9 +259,9 @@ body.auth-body {
   margin-top: 4px;
   padding: 0 32px;
   border: 0;
-  border-radius: 0;
-  background: var(--brass);
-  color: var(--ink);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
   font: 600 15px var(--sans);
   letter-spacing: 0.2px;
   cursor: pointer;
@@ -265,8 +269,8 @@ body.auth-body {
   appearance: none;
   transition: background-color 0.15s;
 }
-.auth-submit:hover { background: var(--brass-hi); }
-.auth-submit:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
+.auth-submit:hover { background: var(--accent-hover); }
+.auth-submit:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
 /* ── Sign-up prompt + footer ────────────────────────────── */
 
@@ -280,7 +284,7 @@ body.auth-body {
   justify-content: space-between;
   gap: 12px 20px;
   font-size: 15px;
-  color: var(--stone);
+  color: var(--muted);
 }
 
 .auth-ghost {
@@ -288,14 +292,15 @@ body.auth-body {
   align-items: center;
   height: 44px;
   padding: 0 20px;
-  border: 1px solid var(--line-muted);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
   transition: border-color 0.15s, color 0.15s;
 }
-.auth-body a.auth-ghost { color: var(--ivory); }
-.auth-body a.auth-ghost:hover { border-color: var(--brass); color: var(--ivory); }
+.auth-body a.auth-ghost { color: var(--text); }
+.auth-body a.auth-ghost:hover { border-color: var(--accent); color: var(--text); }
 
 .auth-footer {
   display: flex;
@@ -304,7 +309,7 @@ body.auth-body {
   gap: 8px 20px;
   font-size: 12px;
   letter-spacing: 0.08em;
-  color: var(--stone-dim);
+  color: var(--faint);
 }
 
 /* ── Tablets (600–1023px): same background, roomier card ── */
@@ -315,8 +320,9 @@ body.auth-body {
     flex: 0 0 auto;
     margin: auto 0;
     padding: 48px;
-    background: rgba(14, 12, 11, 0.55);
-    border: 1px solid rgba(90, 80, 72, 0.6);
+    background: color-mix(in srgb, var(--scrim) 55%, transparent);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
   }
@@ -344,6 +350,7 @@ body.auth-body {
     padding: 0;
     background: none;
     border: 0;
+    border-radius: 0;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -362,10 +369,11 @@ body.auth-body {
   .auth-photo::after {
     background:
       linear-gradient(180deg,
-        rgba(14, 12, 11, 0) 50%,
-        rgba(14, 12, 11, 0.85) 100%);
+        color-mix(in srgb, var(--scrim) 0%, transparent) 50%,
+        color-mix(in srgb, var(--scrim) 85%, transparent) 100%);
   }
 
+  /* The caption has class="on-photo", so its text is light in both themes. */
   .auth-photo-caption {
     display: flex;
     flex-direction: column;
@@ -385,12 +393,12 @@ body.auth-body {
     font-style: italic;
     font-size: clamp(26px, 2.2vw, 34px);
     line-height: 1.2;
-    color: var(--ivory);
+    color: var(--text);
   }
   .auth-photo-caption span {
     font-size: 12px;
     letter-spacing: 0.2em;
-    color: var(--stone);
+    color: var(--muted);
   }
 }
 
@@ -409,7 +417,7 @@ body.auth-body {
   font: 600 12px var(--sans);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--stone);
+  color: var(--accent-text);
 }
 .auth-section-label::after {
   content: "";
@@ -424,7 +432,7 @@ body.auth-body {
   gap: 4px;
   max-width: 22em;
 }
-.auth-switch-copy strong { color: var(--ivory); font-weight: 600; }
+.auth-switch-copy strong { color: var(--text); font-weight: 600; }
 .auth-switch-copy span { font-size: 14px; line-height: 1.5; }
 
 /* ── Sign-up + password pages ───────────────────────────── */
@@ -436,9 +444,10 @@ body.auth-body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: rgba(18, 16, 14, 0.9);
-  border: 1px solid rgba(217, 138, 126, 0.55);
-  color: var(--alert);
+  background: var(--no-bg);
+  border: 1px solid color-mix(in srgb, var(--no-strong) 55%, transparent);
+  border-radius: 14px;
+  color: var(--no-text);
 }
 .auth-errors strong {
   font-size: 12px;
@@ -455,9 +464,9 @@ body.auth-body {
   gap: 4px;
   font-size: 15px;
   line-height: 1.5;
-  color: var(--ivory-dim);
+  color: var(--no-text);
 }
-.auth-errors li::before { content: "— "; color: var(--alert); }
+.auth-errors li::before { content: "— "; color: var(--no-strong); }
 
 /* Fieldset with a small ruled label, like "Members, sign in" */
 .auth-group {
@@ -479,7 +488,7 @@ body.auth-body {
   font: 600 12px var(--sans);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--stone);
+  color: var(--accent-text);
 }
 .auth-group legend::after {
   content: "";
@@ -497,44 +506,45 @@ body.auth-body {
   flex-direction: column;
   gap: 6px;
   padding: 16px 18px;
-  background: rgba(22, 19, 17, 0.88);
+  background: var(--surface);
   border: 1px solid var(--line-strong);
+  border-radius: 14px;
   cursor: pointer;
   transition: border-color .15s, background-color .15s;
 }
-.auth-role:hover { border-color: var(--line-muted); }
+.auth-role:hover { border-color: var(--muted); }
 .auth-role:has(input:checked) {
-  border-color: var(--brass);
-  background: rgba(28, 24, 20, 0.95);
+  border-color: var(--accent);
+  background: var(--raised);
 }
-.auth-role:has(input:focus-visible) { outline: 2px solid var(--brass); outline-offset: 2px; }
+.auth-role:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .auth-role-title {
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 16px;
   font-weight: 600;
-  color: var(--ivory);
+  color: var(--text);
 }
 .auth-role-title input {
   margin: 0;
   width: 18px;
   height: 18px;
-  accent-color: var(--brass);
+  accent-color: var(--accent);
   cursor: pointer;
 }
 .auth-role-blurb {
   padding-left: 28px;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--stone);
+  color: var(--muted);
 }
 
 /* Two fields side by side once there's room */
 .auth-pair { display: grid; gap: 20px; }
 @media (min-width: 600px) { .auth-pair { grid-template-columns: 1fr 1fr; } }
 
-.auth-hint { font-size: 13px; font-weight: 400; color: var(--stone-dim); }
+.auth-hint { font-size: 13px; font-weight: 400; color: var(--faint); }
 
 /* Multi-line checkbox (terms) */
 .auth-check--top { align-items: flex-start; line-height: 1.55; min-height: 0; padding: 4px 0; }

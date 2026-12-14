@@ -1,0 +1,21 @@
+<%# Sets <html data-theme="dark|light"> before anything draws, so no page
+    flashes the wrong theme. Reads the same "chiaro-theme" key that
+    theme_controller.js saves. No saved choice = match the device, and
+    follow the device if it switches (e.g. at sunset). Render this above
+    the stylesheets in every layout's <head>. %>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var device = window.matchMedia("(prefers-color-scheme: light)");
+    function saved() {
+      try { return localStorage.getItem("chiaro-theme"); } catch (e) { return null; }
+    }
+    function apply() {
+      var choice = saved();
+      var theme = (choice === "light" || choice === "dark") ? choice : (device.matches ? "light" : "dark");
+      root.setAttribute("data-theme", theme);
+    }
+    apply();
+    device.addEventListener("change", apply);
+  })();
+</script>
