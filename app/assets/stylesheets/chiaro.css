@@ -36,7 +36,9 @@
   --head-em: #E3DDFF;
 
   --badge: #5B4BB5;
+  --on-badge: #FFFFFF;   /* same in both themes */
   --label: #C8C6DA;
+  --pill: rgba(183, 163, 255, 0.14);   /* current-page nav pill */
 
   --line: rgba(238, 237, 245, 0.1);
   --line-strong: rgba(238, 237, 245, 0.18);
@@ -91,6 +93,7 @@
 
   --badge: #5B3FD1;
   --label: #5B3FD1;
+  --pill: rgba(91, 63, 209, 0.1);
 
   --line: rgba(26, 22, 48, 0.1);
   --line-strong: rgba(26, 22, 48, 0.18);
@@ -153,21 +156,23 @@ html { background: var(--bg); }
 .app-body a:hover { color: var(--accent-text); text-decoration-color: var(--accent); }
 .app-body ::selection { background: var(--accent); color: var(--on-accent); }
 
-/* ── Nav ────────────────────────────────────────────────── */
+/* ── Nav ("soft pills") ─────────────────────────────────── */
+/* Desktop: one 76px row. Logo, links, then Inbox and the account
+   menu pushed right. Narrower screens get the Menu button instead;
+   see "Nav on phones" further down for where that switch happens. */
 
 .app-nav {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 .app-nav-inner {
-  max-width: var(--page-width);
+  max-width: 1360px;
+  min-height: 76px;
   margin: 0 auto;
-  padding: 12px 20px;
+  padding: 0 24px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -178,22 +183,85 @@ html { background: var(--bg); }
   font-family: var(--display);
   font-style: italic;
   font-weight: 500;
-  font-size: 26px;
+  font-size: 30px;
+  line-height: 1;
   letter-spacing: -0.5px;
   text-decoration: none;
   color: var(--text);
 }
-.app-nav-links { display: flex; gap: 22px; font-size: 14px; font-weight: 500; }
-.app-body .app-nav-links a {
-  padding: 6px 0;
-  color: var(--text-soft);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
+.app-nav-menu { flex: 1 1 auto; display: flex; align-items: center; gap: 4px 28px; }
+.app-nav-links { display: flex; gap: 4px; }
+.app-nav-end { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+
+/* Pills: every nav link, Inbox, and the account button */
+.app-body .app-nav-links a,
+.app-body .app-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  font: 500 15px/1.2 var(--sans);
   white-space: nowrap;
+  color: var(--muted);
+  text-decoration: none;
+  background: transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
 }
 .app-body .app-nav-links a:hover,
-.app-body .app-nav-links a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
-.app-nav-user { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+.app-body .app-nav-pill:hover,
+.app-body .app-nav-links a:focus-visible,
+.app-body .app-nav-pill:focus-visible,
+.app-nav-account[open] > .app-nav-pill {
+  color: var(--text);
+  background: var(--raised);
+}
+.app-body .app-nav-links a:focus-visible,
+.app-body .app-nav-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Current page (nav_link adds aria-current="page"). Comes after
+   :hover so the current pill keeps its color when hovered. */
+.app-body .app-nav-links a[aria-current="page"],
+.app-body .app-nav-pill[aria-current="page"] {
+  color: var(--accent-text);
+  background: var(--pill);
+}
+
+/* Account menu: a <details> element, so it opens and closes with no
+   extra JavaScript. nav_controller.js closes it on Esc or an outside click. */
+.app-nav-account { position: relative; }
+.app-nav-account > summary { list-style: none; }
+.app-nav-account > summary::-webkit-details-marker { display: none; }
+.app-nav-name { max-width: 14em; overflow: hidden; text-overflow: ellipsis; }
+.app-nav-caret {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+}
+.app-nav-account[open] .app-nav-caret { transform: translateY(1px) rotate(-135deg); }
+.app-nav-account-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1;
+  min-width: 260px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--scrim) 25%, transparent);
+}
 
 /* ── Page frame ─────────────────────────────────────────── */
 
@@ -590,9 +658,7 @@ html { background: var(--bg); }
 }
 .photo-manage-item .actions { gap: 6px; }
 
-/* ── Nav menu ───────────────────────────────────────────── */
-
-.app-nav-menu { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 28px; }
+/* ── Menu button (phones) ───────────────────────────────── */
 
 .app-nav-toggle {
   display: none;
@@ -630,29 +696,39 @@ html { background: var(--bg); }
 .app-nav.is-open .app-nav-toggle-bars::before { transform: translateY(5px) rotate(45deg); }
 .app-nav.is-open .app-nav-toggle-bars::after { transform: translateY(-5px) rotate(-45deg); }
 
-@media (max-width: 759px) {
-  .app-nav-toggle { display: inline-flex; }
+/* ── Nav on phones (and tablets / small laptops) ────────── */
+/* The one-row nav needs about 1100px for members and 1300px for admins
+   (two extra links). Below that, the Menu button shows and the opened
+   menu stacks everything as full-width pills. The two blocks below are
+   identical except for who they apply to. If you add a nav link, these
+   widths may need to grow. */
 
-  .app-nav-menu {
-    display: none;
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding-bottom: 12px;
+@media (max-width: 1099px) {
+  .app-nav {
+    .app-nav-inner { min-height: 64px; padding: 10px 20px; }
+    .app-nav-toggle { display: inline-flex; }
+    .app-nav-menu { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 16px; }
+    &.is-open .app-nav-menu { display: flex; }
+    .app-nav-links { flex-direction: column; }
+    .app-nav-end { margin-left: 0; flex-direction: column; align-items: stretch; padding-top: 8px; border-top: 1px solid var(--line); }
+    .app-nav-links a, .app-nav-pill { display: flex; min-height: 44px; }
+    .app-nav-account > summary { justify-content: space-between; }
+    .app-nav-account-panel { position: static; min-width: 0; margin-top: 8px; box-shadow: none; }
   }
-  .app-nav.is-open .app-nav-menu { display: flex; }
+}
 
-  .app-nav-links { flex-direction: column; gap: 0; font-size: 16px; }
-  .app-body .app-nav-links a {
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
+@media (min-width: 1100px) and (max-width: 1299px) {
+  .app-nav--admin {
+    .app-nav-inner { min-height: 64px; padding: 10px 20px; }
+    .app-nav-toggle { display: inline-flex; }
+    .app-nav-menu { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 16px; }
+    &.is-open .app-nav-menu { display: flex; }
+    .app-nav-links { flex-direction: column; }
+    .app-nav-end { margin-left: 0; flex-direction: column; align-items: stretch; padding-top: 8px; border-top: 1px solid var(--line); }
+    .app-nav-links a, .app-nav-pill { display: flex; min-height: 44px; }
+    .app-nav-account > summary { justify-content: space-between; }
+    .app-nav-account-panel { position: static; min-width: 0; margin-top: 8px; box-shadow: none; }
   }
-  .app-body .app-nav-links a[aria-current="page"] { color: var(--accent-text); border-bottom-color: var(--line); }
-
-  .app-nav-user { padding-top: 16px; flex-wrap: wrap; }
-  .app-nav-user .button_to { margin-left: auto; }
-  .app-nav-menu .theme-toggle { align-self: flex-start; margin-top: 16px; }
 }
 
 /* ── Theme toggle (nav menu + landing footer) ───────────── */
@@ -689,12 +765,13 @@ html { background: var(--bg); }
   height: 20px;
   margin-left: 6px;
   padding: 0 6px;
-  font: 600 11px/1 var(--sans);
-  color: var(--on-head);
+  font: 600 12px/1 var(--sans);
+  color: var(--on-badge);
   background: var(--badge);
   border-radius: 10px;
   vertical-align: 1px;
 }
+.app-nav-pill .nav-count { margin-left: 2px; } /* the pill already has a gap */
 
 /* Boundaries */
 .boundary-group { border: 0; padding: 0; margin: 0 0 28px; }

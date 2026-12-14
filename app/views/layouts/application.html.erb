@@ -25,8 +25,10 @@
   </head>
 
   <body class="app-body">
-    <header class="app-nav" data-controller="nav"
-            data-action="keydown@window->nav#closeOnEscape turbo:before-cache@document->nav#close">
+    <%# app-nav--admin: admins have two extra links, so they keep the phone-style
+        Menu button up to a wider screen (see "Nav" in chiaro.css). %>
+    <header class="app-nav <%= 'app-nav--admin' if user_signed_in? && current_user.admin_role? %>" data-controller="nav"
+            data-action="keydown@window->nav#closeOnEscape turbo:before-cache@document->nav#close click@window->nav#closeAccountOutside">
       <div class="app-nav-inner">
         <%= link_to "Chiaro", (user_signed_in? ? bookings_path : root_path), class: "app-logo" %>
 
@@ -40,9 +42,6 @@
 
           <div class="app-nav-menu" id="app-nav-menu">
             <nav class="app-nav-links" aria-label="Main">
-              <%= link_to inbox_path, "aria-current": (request.path.start_with?(inbox_path) ? "page" : nil) do %>
-                Inbox<% if inbox.count.positive? %><span class="nav-count"><%= inbox.count %></span><% end %>
-              <% end %>
               <%= nav_link "Members", members_path %>
               <%= nav_link "Coming to town", trips_path %>
               <%= nav_link "Bookings", bookings_path %>
@@ -55,12 +54,26 @@
                 <%= nav_link (pending_reports.positive? ? "Reports (#{pending_reports})" : "Reports"), admin_safety_reports_path %>
               <% end %>
             </nav>
-            <div class="app-nav-user">
-              <span class="app-nav-name"><%= current_user.display_name %></span>
-              <span class="badge badge--quiet"><%= current_user.role.humanize %></span>
-              <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "btn btn--ghost btn--small" %>
+
+            <%# Right-hand side: Inbox, then the account menu (role, theme, sign out). %>
+            <div class="app-nav-end">
+              <%= link_to inbox_path, class: "app-nav-pill",
+                    "aria-current": (request.path.start_with?(inbox_path) ? "page" : nil) do %>
+                Inbox<% if inbox.count.positive? %><span class="nav-count"><%= inbox.count %></span><% end %>
+              <% end %>
+
+              <details class="app-nav-account" data-nav-target="account">
+                <summary class="app-nav-pill">
+                  <span class="app-nav-name"><%= current_user.display_name %></span>
+                  <span class="app-nav-caret" aria-hidden="true"></span>
+                </summary>
+                <div class="app-nav-account-panel">
+                  <span class="badge badge--quiet"><%= current_user.role.humanize %></span>
+                  <%= render "shared/theme_toggle" %>
+                  <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "btn btn--ghost btn--small" %>
+                </div>
+              </details>
             </div>
-            <%= render "shared/theme_toggle" %>
           </div>
         <% else %>
           <div class="actions">
